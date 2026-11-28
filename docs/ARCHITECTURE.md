@@ -170,7 +170,9 @@ Trigger paths:
 - Auto: every Nth capture via `ARCHIVE_TRIGGER_EVERY` (default 100).
 - Scheduled: external cron (HTTP self-host deployments).
 
-Restore: `memory(action="restore", memory_id=...)` clears `archived_at`.
+Restore: `memory(action="restore", memory_id=...)` clears `archived_at`
+and resets `updated_at` and `last_accessed`, so the next sweep does not
+archive the row again.
 
 ## LLM dispatch (hull per-task cells, current)
 
