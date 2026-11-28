@@ -159,7 +159,8 @@ search is enabled, the database path, and the embedding model and dimensions.
 
 ### `restore` - Restore an archived memory
 
-Restore a previously archived memory back to active status.
+Restore a previously archived memory back to active status. Restore resets
+the row's age, so the next archive sweep does not archive it again.
 
 **Parameters:**
 - `memory_id` (required): ID of the archived memory to restore

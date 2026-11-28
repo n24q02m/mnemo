@@ -5,7 +5,8 @@ Covers:
   ``recency_factor * (1 - importance) > score_threshold``.
 - High-importance rows survive longer than equally-aged low-importance rows.
 - Recently-updated rows are kept regardless of importance.
-- ``restore_memory`` clears ``archived_at`` on the soft-archived row.
+- ``restore_memory`` clears ``archived_at`` on the soft-archived row and
+  resets its age, so the next sweep keeps it active.
 - ``search`` excludes soft-archived rows by default; ``include_archived=True``
   re-includes them.
 - Boundary behaviour around ``score_threshold = 1.0``.
@@ -139,6 +140,20 @@ def test_restore_action_unsets_archived_at(tmp_db: MemoryDB):
     ok = tmp_db.restore_memory(mid)
 
     assert ok is True
+    assert _archived_at(tmp_db, mid) is None
+
+
+def test_restored_memory_survives_the_next_archive_pass(tmp_db: MemoryDB):
+    """Restore resets the age the sweep scores, so the row stays active."""
+    mid = tmp_db.add("paused initiative picked up again")
+    tmp_db.update_importance(mid, 0.0)
+    _set_age(tmp_db, mid, days_old=200)
+    tmp_db.archive_by_score(archive_after_days=90)
+    assert tmp_db.restore_memory(mid) is True
+
+    count = tmp_db.archive_by_score(archive_after_days=90)
+
+    assert count == 0
     assert _archived_at(tmp_db, mid) is None
 
 
