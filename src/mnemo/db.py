@@ -2668,10 +2668,13 @@ class MemoryDB:
             # Avoided N+1 SELECT overhead by executing UPDATE directly and checking rowcount.
             # This completely bypasses Python's memory allocation for the SELECT result.
             # New path: row exists in memories and is soft-archived.
+            # Restore also resets ``updated_at``, the age ``archive_by_score``
+            # scores, as the legacy path below does. Otherwise a stale row is
+            # archived again by the next sweep.
             cursor.execute(
-                "UPDATE memories SET archived_at = NULL, last_accessed = ? "
-                "WHERE id = ? AND archived_at IS NOT NULL",
-                (now, memory_id),
+                "UPDATE memories SET archived_at = NULL, updated_at = ?, "
+                "last_accessed = ? WHERE id = ? AND archived_at IS NOT NULL",
+                (now, now, memory_id),
             )
             if cursor.rowcount > 0:
                 self._conn.commit()
