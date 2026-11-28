@@ -32,3 +32,7 @@ Dockerfile text
 
 # Shell scripts MUST use LF (CRLF breaks bash on Linux/macOS)
 *.sh text eol=lf
+
+# Bundled Agent Skills: skills/skills.digest.json pins the exact bytes of every
+# file, so the checkout must keep LF on every platform.
+skills/** text eol=lf
