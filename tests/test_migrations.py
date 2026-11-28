@@ -509,3 +509,21 @@ def test_backup_file_created_for_pre_alembic_db(isolated_db_path: Path) -> None:
         "expected at least one .bak.<ts> file alongside DB after migration; "
         f"found: {list(isolated_db_path.parent.iterdir())}"
     )
+
+
+def test_migrations_target_the_opened_store_not_mnemo_db_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``MNEMO_DB_PATH`` names the default store. It must not redirect the
+    migrations of another store the process opens, such as a namespace store."""
+    configured = tmp_path / "configured" / "memories.db"
+    configured.parent.mkdir()
+    monkeypatch.setenv("MNEMO_DB_PATH", str(configured))
+    opened = tmp_path / "subs" / "alice" / "memories.db"
+
+    db = MemoryDB(opened, embedding_dims=0)
+    db.close()
+
+    assert _alembic_version(opened) == _HEAD_REVISION
+    assert "valid_to" in _table_columns(opened, "memories")
+    assert not configured.exists()

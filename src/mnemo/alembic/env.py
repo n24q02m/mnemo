@@ -4,9 +4,9 @@ This environment is tuned for SQLite + WAL and raw-SQL migrations
 (``op.execute(...)`` style). We do not use SQLAlchemy ORM models, so
 ``target_metadata`` is set to ``None`` and ``autogenerate`` is not used.
 
-The database URL is resolved at runtime from the ``MNEMO_DB_PATH`` environment
-variable (or the ``-x db_path=...`` CLI override) so the same migration scripts
-work for the production DB and for tests using temporary paths.
+The database URL is resolved at runtime: ``MemoryDB`` passes the store it is
+opening, and the Alembic CLI uses ``-x db_path=...`` or the ``MNEMO_DB_PATH``
+environment variable, so the same migration scripts work for every store.
 """
 
 from __future__ import annotations
@@ -35,14 +35,22 @@ target_metadata = None
 
 
 def _resolve_db_url() -> str:
-    """Resolve the SQLite URL from CLI override or env, with a sane default.
+    """Resolve the SQLite URL of the store to migrate.
 
     Priority:
-    1. ``-x db_path=/abs/path`` Alembic CLI override (highest, used by tests).
-    2. ``MNEMO_DB_PATH`` environment variable.
-    3. ``alembic.ini`` ``sqlalchemy.url`` value.
-    4. Default ``~/.mnemo/memories.db``.
+    1. ``config.attributes["db_path"]``, set by ``MemoryDB`` to the store it is
+       opening. It wins over the environment: ``MNEMO_DB_PATH`` names the
+       default store, and a process also opens other stores (one per
+       namespace) that must be migrated themselves.
+    2. ``-x db_path=/abs/path`` Alembic CLI override.
+    3. ``MNEMO_DB_PATH`` environment variable.
+    4. ``alembic.ini`` ``sqlalchemy.url`` value.
+    5. Default ``~/.mnemo/memories.db``.
     """
+    opened = config.attributes.get("db_path")
+    if opened is not None:
+        return f"sqlite:///{Path(opened).resolve().as_posix()}"
+
     x_args = context.get_x_argument(as_dictionary=True)
     if "db_path" in x_args:
         path = Path(x_args["db_path"]).expanduser().resolve()
