@@ -2853,9 +2853,8 @@ class MemoryDB:
 
             cfg = Config(str(_ALEMBIC_INI_PATH))
             cfg.set_main_option("script_location", str(_ALEMBIC_SCRIPT_LOCATION))
-            cfg.set_main_option(
-                "sqlalchemy.url", f"sqlite:///{self._db_path.resolve().as_posix()}"
-            )
+            # Migrate this store, whatever MNEMO_DB_PATH names (see env.py).
+            cfg.attributes["db_path"] = self._db_path
 
             script = ScriptDirectory.from_config(cfg)
             head_rev = script.get_current_head()
