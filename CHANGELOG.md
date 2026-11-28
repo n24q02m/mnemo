@@ -2,6 +2,32 @@
 
 <!-- version list -->
 
+## v2.27.0-beta.2 (2026-11-28)
+
+### Bug Fixes
+
+- Keep a restored memory active through the next archive sweep
+  ([#1441](https://github.com/n24q02m/mnemo/pull/1441),
+  [`ce1fd0f`](https://github.com/n24q02m/mnemo/commit/ce1fd0f098c96f1c7506a4a58c1c18c842f7b30c))
+
+- Migrate the store being opened even when MNEMO_DB_PATH names another
+  ([#1442](https://github.com/n24q02m/mnemo/pull/1442),
+  [`596d3e4`](https://github.com/n24q02m/mnemo/commit/596d3e44fa60757d76db75d1132aada0c5a04ffe))
+
+- Serialize store setup across processes that open the same store
+  ([#1438](https://github.com/n24q02m/mnemo/pull/1438),
+  [`598f2c2`](https://github.com/n24q02m/mnemo/commit/598f2c2437c043a21482e6052982d72da45e5583))
+
+- **deps**: Lock file maintenance ([#1440](https://github.com/n24q02m/mnemo/pull/1440),
+  [`7cad114`](https://github.com/n24q02m/mnemo/commit/7cad11461c49c1ba4de97b517521ff203b1093b5))
+
+- **deps**: Update minor dependencies ([#1433](https://github.com/n24q02m/mnemo/pull/1433),
+  [`b803940`](https://github.com/n24q02m/mnemo/commit/b803940144c556dbebc629fead82bb584a8ebbeb))
+
+- **deps**: Update patch dependencies ([#1439](https://github.com/n24q02m/mnemo/pull/1439),
+  [`3596ffd`](https://github.com/n24q02m/mnemo/commit/3596ffd29ce14221869eb5974619cc364420008c))
+
+
 ## v2.27.0-beta.1 (2026-11-28)
 
 ### Bug Fixes
