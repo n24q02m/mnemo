@@ -2,6 +2,34 @@
 
 <!-- version list -->
 
+## v2.27.0-beta.1 (2026-11-28)
+
+### Bug Fixes
+
+- Keep Renovate off the Python support floor ([#1436](https://github.com/n24q02m/mnemo/pull/1436),
+  [`d880fb0`](https://github.com/n24q02m/mnemo/commit/d880fb093901ae030822922df15cc980c1531eea))
+
+- Report plaintext migration copies and refuse busy stores before migrating
+  ([#1431](https://github.com/n24q02m/mnemo/pull/1431),
+  [`0d878cc`](https://github.com/n24q02m/mnemo/commit/0d878cce9ff973f68a10c0fbcc9d730fc019da43))
+
+- **deps**: Lock file maintenance ([#1434](https://github.com/n24q02m/mnemo/pull/1434),
+  [`7b43f73`](https://github.com/n24q02m/mnemo/commit/7b43f736d4a768f716e956fb703875e8ed95dcbc))
+
+- **deps**: Update patch dependencies ([#1432](https://github.com/n24q02m/mnemo/pull/1432),
+  [`af5f163`](https://github.com/n24q02m/mnemo/commit/af5f163683fdc77380388927dd45d6b1e3ca2d86))
+
+### Features
+
+- Add opt-in at-rest encryption for memory stores
+  ([#1431](https://github.com/n24q02m/mnemo/pull/1431),
+  [`0d878cc`](https://github.com/n24q02m/mnemo/commit/0d878cce9ff973f68a10c0fbcc9d730fc019da43))
+
+- Require a SHA-256 digest manifest for the bundled skills
+  ([#1437](https://github.com/n24q02m/mnemo/pull/1437),
+  [`9c8b284`](https://github.com/n24q02m/mnemo/commit/9c8b2848d5aac0a21b8cea5e3e2227b3112c104d))
+
+
 ## v2.26.0 (2026-11-27)
 
 ### Bug Fixes
