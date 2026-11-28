@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "files": {
+    "knowledge-audit/SKILL.md": "6e0224fe7810feda250e4968fb8ffb54783e4912ace5f9345e2f71dced8d14c3",
+    "memory-commit/SKILL.md": "241884a0c81c91436ef2e0d7b46f5aa080148158062534390552a245e682a102",
+    "recall-context/SKILL.md": "f07b04c56be83715184e9525ea89a0dc5c963e8cf8edd8e98414eeed358026fc",
+    "session-handoff/SKILL.md": "84eb045ad341e656451f32ef140a21aa1a2626b2ddbed554d58890729bd3c460",
+    "temporal-query/SKILL.md": "99dbeacf9b68d5b552ede16b7b2d6c20e1a746821ba1643475418f85104c96ae"
+  }
+}

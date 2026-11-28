@@ -203,6 +203,7 @@ plugin root/
     recall-context/SKILL.md    (Phase 1, new)
     memory-commit/SKILL.md     (Phase 1, new)
     temporal-query/SKILL.md    (Phase 3, new)
+    skills.digest.json         -- SHA-256 per file; the server starts only if every file matches
   hooks/
     hooks.json         -- declares SessionStart + PostToolUse
     session-start.py   (Phase 1, new)
