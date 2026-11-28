@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, Concatenate, ParamSpec, TypeVar
 
 import sqlite_vec
+from filelock import FileLock
 from loguru import logger
 
 from mnemo import crypto, keyword_scan
@@ -41,6 +42,17 @@ from mnemo.exceptions import (
 # Alembic migration constants
 _ALEMBIC_INI_PATH = Path(__file__).resolve().parent / "alembic.ini"
 _ALEMBIC_SCRIPT_LOCATION = Path(__file__).resolve().parent / "alembic"
+
+# How long an opener waits for another process to finish setting up the same
+# store. Setup includes the pre-migration copy of the file, so a large store
+# on a slow disk can hold the lock for a while.
+STORE_SETUP_LOCK_TIMEOUT_SECONDS = 300.0
+
+
+def store_setup_lock_path(db_path: Path) -> Path:
+    """File lock that lets one process at a time set up ``db_path``."""
+    return db_path.with_name(f"{db_path.name}.lock")
+
 
 _STRUCT_CACHE: dict[int, struct.Struct] = {}
 
@@ -454,6 +466,8 @@ class MemoryDB:
                 encryption state. The store is never opened as plaintext.
             RuntimeError: When the linked SQLite is older than
                 :data:`MIN_SQLITE_VERSION`.
+            filelock.Timeout: When another process keeps setting up the same
+                store for longer than :data:`STORE_SETUP_LOCK_TIMEOUT_SECONDS`.
         """
         _check_sqlite_version()
         self._db_path = db_path
@@ -482,64 +496,79 @@ class MemoryDB:
         # Create parent directory
         db_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # One connection is shared by asyncio.to_thread workers and the event
-        # loop thread, so check_same_thread is off and every use of it holds
-        # this lock instead: concurrent callers on one sqlite3 connection
-        # interleave their statements, and one caller's commit() or rollback()
-        # lands in the middle of another caller's transaction. Reentrant
-        # because methods that hold it call other methods that take it too.
-        # Code outside this class reaches the connection only through
-        # connection() / run().
-        #
-        # The lock is not enough on its own: pysqlite opens a transaction
-        # before the first write and keeps it open until a commit or rollback,
-        # so a write that raises part-way, or that finds nothing to change and
-        # returns early, would leave it open for the next caller, on any
-        # thread, to commit. Each method that owns a write transaction
-        # therefore enters the connection as a context manager inside the lock
-        # (``with self._lock, self._conn:``), which rolls back when the body
-        # raises and commits on every other exit, before the lock is released.
-        # Helpers called from such a method take the plain lock only: entering
-        # the connection again would commit the caller's transaction early.
-        self._lock = threading.RLock()
-        with self._lock:
-            self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
-            self._conn.row_factory = sqlite3.Row
-            self._conn.execute("PRAGMA journal_mode = WAL")
-            self._conn.execute("PRAGMA synchronous = NORMAL")
-            self._conn.execute("PRAGMA busy_timeout = 5000")
-            self._conn.execute("PRAGMA foreign_keys = ON")
+        # Several processes can open one store at once (every stdio client
+        # spawns its own server), and each one creates the baseline schema and
+        # walks the Alembic migrations. Alembic has no cross-process guard: an
+        # opener that loses the race to stamp or upgrade logs the failure and
+        # then serves a schema it cannot query. Setup therefore runs under a
+        # file lock, one process at a time, and an opener that waited finds the
+        # store already at head. The OS releases the lock if its holder dies.
+        # The lock is held per thread and is reentrant: other threads and
+        # processes wait, while the thread that holds it can open the store
+        # again.
+        with FileLock(
+            store_setup_lock_path(db_path),
+            timeout=STORE_SETUP_LOCK_TIMEOUT_SECONDS,
+            is_singleton=True,
+        ):
+            # One connection is shared by asyncio.to_thread workers and the event
+            # loop thread, so check_same_thread is off and every use of it holds
+            # this lock instead: concurrent callers on one sqlite3 connection
+            # interleave their statements, and one caller's commit() or rollback()
+            # lands in the middle of another caller's transaction. Reentrant
+            # because methods that hold it call other methods that take it too.
+            # Code outside this class reaches the connection only through
+            # connection() / run().
+            #
+            # The lock is not enough on its own: pysqlite opens a transaction
+            # before the first write and keeps it open until a commit or rollback,
+            # so a write that raises part-way, or that finds nothing to change and
+            # returns early, would leave it open for the next caller, on any
+            # thread, to commit. Each method that owns a write transaction
+            # therefore enters the connection as a context manager inside the lock
+            # (``with self._lock, self._conn:``), which rolls back when the body
+            # raises and commits on every other exit, before the lock is released.
+            # Helpers called from such a method take the plain lock only: entering
+            # the connection again would commit the caller's transaction early.
+            self._lock = threading.RLock()
+            with self._lock:
+                self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
+                self._conn.row_factory = sqlite3.Row
+                self._conn.execute("PRAGMA journal_mode = WAL")
+                self._conn.execute("PRAGMA synchronous = NORMAL")
+                self._conn.execute("PRAGMA busy_timeout = 5000")
+                self._conn.execute("PRAGMA foreign_keys = ON")
 
-            # Load sqlite-vec extension for vector search
-            self._vec_enabled = False
-            if embedding_dims > 0:
+                # Load sqlite-vec extension for vector search
+                self._vec_enabled = False
+                if embedding_dims > 0:
+                    try:
+                        self._conn.enable_load_extension(True)
+                        sqlite_vec.load(self._conn)
+                        self._conn.enable_load_extension(False)
+                        self._vec_enabled = True
+                        logger.debug(f"sqlite-vec loaded (dims={embedding_dims})")
+                    except Exception as e:
+                        logger.warning(f"sqlite-vec load failed: {e}")
+
+                # Decide plaintext vs encrypted before any schema work, so a store
+                # that cannot be opened safely is left exactly as it was found.
                 try:
-                    self._conn.enable_load_extension(True)
-                    sqlite_vec.load(self._conn)
-                    self._conn.enable_load_extension(False)
-                    self._vec_enabled = True
-                    logger.debug(f"sqlite-vec loaded (dims={embedding_dims})")
-                except Exception as e:
-                    logger.warning(f"sqlite-vec load failed: {e}")
+                    self._resolve_encryption(key)
+                except BaseException:
+                    self._conn.close()
+                    raise
 
-            # Decide plaintext vs encrypted before any schema work, so a store
-            # that cannot be opened safely is left exactly as it was found.
-            try:
-                self._resolve_encryption(key)
-            except BaseException:
-                self._conn.close()
-                raise
+            self._init_schema()
 
-        self._init_schema()
+            # Run Alembic migrations after the baseline schema is materialised so
+            # that fresh databases are stamped at ``baseline_001`` and then walked
+            # forward. ``_run_migrations`` is best-effort: failures are logged but
+            # never block server startup.
+            self._run_migrations()
 
-        # Run Alembic migrations after the baseline schema is materialised so
-        # that fresh databases are stamped at ``baseline_001`` and then walked
-        # forward. ``_run_migrations`` is best-effort: failures are logged but
-        # never block server startup.
-        self._run_migrations()
-
-        if self._cipher is not None:
-            self._seal_encrypted_schema()
+            if self._cipher is not None:
+                self._seal_encrypted_schema()
 
     @contextmanager
     def connection(self) -> Generator[sqlite3.Connection]:

@@ -26,13 +26,16 @@ from __future__ import annotations
 import ast
 import inspect
 import sqlite3
+import subprocess
 import sys
 import textwrap
 import threading
+import time
 from collections.abc import Generator
 from pathlib import Path
 
 import pytest
+from filelock import FileLock
 
 from mnemo import db as db_module
 from mnemo.db import MemoryDB
@@ -482,3 +485,113 @@ class TestStaticGuards:
                     rel = path.relative_to(package).as_posix()
                     offenders.append(f"{rel}:{node.lineno}")
         assert offenders == []
+
+
+# Several processes can open the same fresh store at once: every stdio client
+# spawns its own server. Each opener creates the baseline schema and walks it
+# through the Alembic migrations, so setup must run one process at a time.
+# Without that, a process that loses the race to stamp ``baseline_001`` logs
+# the failure, skips the upgrade, and serves a schema it cannot query
+# (``no such column: valid_to``).
+SETUP_OPENERS = 6
+
+_OPEN_STORE = textwrap.dedent(
+    """
+    import sys
+    import time
+    from pathlib import Path
+
+    from mnemo.db import MemoryDB
+
+    db_path, ready, go = (Path(arg) for arg in sys.argv[1:4])
+    ready.touch()
+    deadline = time.monotonic() + 30
+    while not go.exists():
+        if time.monotonic() > deadline:
+            sys.exit("start signal never came")
+        time.sleep(0.001)
+    db = MemoryDB(db_path)
+    try:
+        db.stats()
+    finally:
+        db.close()
+    """
+)
+
+
+def _alembic_head() -> str | None:
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    cfg = Config(str(db_module._ALEMBIC_INI_PATH))
+    cfg.set_main_option("script_location", str(db_module._ALEMBIC_SCRIPT_LOCATION))
+    return ScriptDirectory.from_config(cfg).get_current_head()
+
+
+class TestStoreSetupAcrossProcesses:
+    @pytest.mark.parametrize("attempt", range(2))
+    def test_concurrent_first_opens_all_reach_head(self, tmp_path: Path, attempt: int):
+        db_path = tmp_path / "memories.db"
+        go = tmp_path / "go"
+        procs = []
+        for i in range(SETUP_OPENERS):
+            ready = tmp_path / f"ready-{i}"
+            procs.append(
+                (
+                    ready,
+                    subprocess.Popen(
+                        [
+                            sys.executable,
+                            "-c",
+                            _OPEN_STORE,
+                            str(db_path),
+                            str(ready),
+                            str(go),
+                        ],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                        encoding="utf-8",
+                        errors="replace",
+                    ),
+                )
+            )
+        deadline = time.monotonic() + 25
+        while not all(ready.exists() for ready, _ in procs):
+            assert time.monotonic() < deadline, "openers never became ready"
+            time.sleep(0.01)
+        go.touch()
+        failures = []
+        for _, proc in procs:
+            _, err = proc.communicate(timeout=25)
+            if proc.returncode != 0 or "Alembic migration failed" in err:
+                failures.append(err[-600:])
+        assert failures == []
+        conn = sqlite3.connect(db_path)
+        try:
+            version = conn.execute("SELECT version_num FROM alembic_version").fetchall()
+        finally:
+            conn.close()
+        assert version == [(_alembic_head(),)]
+
+    def test_open_waits_while_another_process_sets_up_the_store(self, tmp_path: Path):
+        db_path = tmp_path / "memories.db"
+        holder = FileLock(db_module.store_setup_lock_path(db_path))
+        opened = threading.Event()
+        errors: list[BaseException] = []
+
+        def open_store() -> None:
+            try:
+                MemoryDB(db_path).close()
+            except BaseException as exc:  # noqa: BLE001 - surfaced by the assert
+                errors.append(exc)
+            finally:
+                opened.set()
+
+        with holder:
+            opener = threading.Thread(target=open_store)
+            opener.start()
+            assert not opened.wait(0.5)
+        opener.join(20)
+        assert opened.is_set()
+        assert errors == []
