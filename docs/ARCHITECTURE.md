@@ -232,7 +232,10 @@ alembic/
     mem_008_encryption_meta.py       -- store_meta encryption state
 ```
 
-`MemoryDB.__init__` runs:
+`MemoryDB.__init__` runs these steps while holding the file lock
+`memories.db.lock` next to the store, so processes that open one store at
+the same time (each stdio client spawns its own server) set it up one at a
+time. A process that waited finds the schema already at head:
 
 1. Open SQLite + enable WAL.
 2. Query `alembic_version` table.
