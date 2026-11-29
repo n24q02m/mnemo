@@ -61,7 +61,7 @@ async def run_tests():
     env = {
         **os.environ,
         "LOG_LEVEL": "WARNING",
-        # Isolated instance home: the de-hosted server derives ~/.mnemo
+        # Isolated instance home: the de-hosted server derives ~/.n24q02m/mnemo
         # (config.toml, memories.db, lifecycle lock) from HOME/USERPROFILE.
         # Do NOT export DB_PATH — it would split alembic's target DB from the
         # runtime store and crash the lifespan.

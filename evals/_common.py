@@ -94,7 +94,7 @@ async def llm_judge_retrieval(
     if not cell_configured("chat"):
         raise RuntimeError(
             "LLM judge requires [models.chat] configuration "
-            "(set HULL_CHAT_API_KEY or configure ~/.mnemo/config.toml)"
+            "(set HULL_CHAT_API_KEY or configure ~/.n24q02m/mnemo/config.toml)"
         )
 
     context_block = "\n---\n".join(contexts[:5]) if contexts else "(empty)"

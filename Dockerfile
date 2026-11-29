@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
-# Multi-stage build for mnemo: the HTTP MCP endpoint (de-hosted —
-# there is no stdio spawn mode). Python 3.13 + sqlite-vec.
+# Multi-stage build for mnemo: the image serves the HTTP MCP endpoint
+# (`python -m mnemo`); stdio is `n24q02m-mnemo mcp` on a host install.
+# Python 3.13 + sqlite-vec.
 # Build:  docker build -t <repo>:http .
-# Bind host/port and auth come from ~/.mnemo/config.toml ([server];
+# Bind host/port and auth come from ~/.n24q02m/mnemo/config.toml ([server];
 # port defaults to 8000), overridable via MNEMO_HOST / MNEMO_PORT.
 
 # ========================
@@ -63,7 +64,7 @@ RUN groupadd -r appuser && useradd -r -g appuser -d /home/appuser -m appuser \
 VOLUME /data
 USER appuser
 
-# Default [server] port from ~/.mnemo/config.toml (hull settings default
+# Default [server] port from ~/.n24q02m/mnemo/config.toml (hull settings default
 # 8000); override via config or MNEMO_PORT.
 EXPOSE 8000
 ENTRYPOINT ["python", "-m", "mnemo"]

@@ -156,7 +156,7 @@ mnemo/
 │   │   ├── __main__.py
 │   │   ├── config.py          # Configuration (pydantic-settings)
 │   │   ├── server.py          # MCP server (FastMCP + tools)
-│   │   ├── cli.py             # Console-script entry (HTTP-only)
+│   │   ├── cli.py             # Console-script entry (HTTP server, stdio via `mcp`)
 │   │   ├── runtime.py         # Bridge to hull-core (provider cells)
 │   │   ├── db.py              # SQLite engine (FTS5 + sqlite-vec)
 │   │   ├── embedder.py        # Embedding backends (cloud cell + fastretrieval)

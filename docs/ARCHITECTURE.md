@@ -47,7 +47,7 @@ conditions in Anthropic's connector docs:
 
 The server supports one storage authority (post-de-host):
 
-- **Local / Self-Host Mode**: Stores memories in a single SQLite file under `~/.mnemo/memories.db` (or `$DB_PATH`). FTS5 + `sqlite-vec` virtual tables back the hybrid retrieval pipeline. Backup/sync = rclone OUTSIDE the product (spec 2026-09-26 §3); the old GDrive/S3 passport sync and the Cloudflare D1/Vectorize/KV deployment mode were **removed** in the 2026-09 de-host and are shown below only as history.
+- **Local / Self-Host Mode**: Stores memories in a single SQLite file under `~/.n24q02m/mnemo/memories.db` (or `$DB_PATH`). FTS5 + `sqlite-vec` virtual tables back the hybrid retrieval pipeline. Backup/sync = rclone OUTSIDE the product (spec 2026-09-26 §3); the old GDrive/S3 passport sync and the Cloudflare D1/Vectorize/KV deployment mode were **removed** in the 2026-09 de-host and are shown below only as history.
 ## Capture pipeline (`memory(action="capture")`)
 
 ```
@@ -253,15 +253,15 @@ migration is logged without blocking server startup.
 ## Trust model
 
 mnemo is **TC-Local** (machine-bound): every storage artifact lives under
-`~/.mnemo/` owned by the host OS user. Provider keys are host-only config
+`~/.n24q02m/mnemo/` owned by the host OS user. Provider keys are host-only config
 (`config.toml` / `HULL_<TASK>_API_KEY`), never visible to MCP clients. The
 `[server] auth` modes are the full classification:
 
 | `[server] auth` | Bind allowed | Storage | Who can read your data? |
 |---|---|---|---|
-| `no-auth` (default) | loopback only (non-loopback bind refused) | `~/.mnemo/config.toml` + `memories.db` | Only your OS user |
+| `no-auth` (default) | loopback only (non-loopback bind refused) | `~/.n24q02m/mnemo/config.toml` + `memories.db` | Only your OS user |
 | `token` | any | same, one shared `default` namespace | Anyone holding the shared token |
-| `multi` | any | per-namespace `~/.mnemo/subs/<ns>/memories.db` (via `users.toml`) | Each token holder sees only their own namespace |
+| `multi` | any | per-namespace `~/.n24q02m/mnemo/subs/<ns>/memories.db` (via `users.toml`) | Each token holder sees only their own namespace |
 
 ## At-rest encryption
 

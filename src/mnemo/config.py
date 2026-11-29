@@ -3,7 +3,7 @@
 Env-driven (pydantic-settings) product fields only: storage path, local ONNX
 fallbacks, retrieval/consolidation knobs, logging. Everything the HOST owns —
 auth mode + bind + per-task provider cells (embed/rerank/chat/jev_score) —
-lives in ``~/.mnemo/config.toml`` via :mod:`hull_core.config.settings`
+lives in ``~/.n24q02m/mnemo/config.toml`` via :mod:`hull_core.config.settings`
 (see :mod:`mnemo.runtime`).
 """
 
@@ -69,7 +69,7 @@ class Settings(BaseSettings):
 
     Environment variables:
     - DB_PATH (or MNEMO_DB_PATH): Path to SQLite database
-        (default: ~/.mnemo/memories.db). Both names are accepted;
+        (default: ~/.n24q02m/mnemo/memories.db). Both names are accepted;
         MNEMO_DB_PATH matches the name used by alembic migrations.
     - EMBEDDING_DIMS: Embedding storage width (0 = runtime default,
         1024 -- the native width of the default [models.embed] cell).

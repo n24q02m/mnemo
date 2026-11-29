@@ -97,7 +97,7 @@ async def _run_eval_async(
         if not cell_configured("chat"):
             raise RuntimeError(
                 "--with-llm requires [models.chat] configuration "
-                "(set HULL_CHAT_API_KEY or configure ~/.mnemo/config.toml)"
+                "(set HULL_CHAT_API_KEY or configure ~/.n24q02m/mnemo/config.toml)"
             )
         os.environ["COMPRESSION_ENABLED"] = "true"
     else:

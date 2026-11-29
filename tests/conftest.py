@@ -156,7 +156,7 @@ def _isolate_fake_home(tmp_path_factory, monkeypatch):
     """Redirect ~/ to a per-test tmp dir so instance state never leaks.
 
     The de-hosted runtime derives everything instance-shaped from
-    ``~/.mnemo/`` (config.toml, memories.db, per-sub stores), so pointing
+    ``~/.n24q02m/mnemo/`` (config.toml, memories.db, per-sub stores), so pointing
     HOME/USERPROFILE at a scratch dir isolates every test from the
     developer's real mnemo state -- and from parallel pytest workers.
     Path.home() reads HOME on POSIX and USERPROFILE on Windows.

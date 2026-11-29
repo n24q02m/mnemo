@@ -1,7 +1,7 @@
 """Pytest-based live MCP protocol tests for mnemo.
 
-Spawns the real mnemo HTTP MCP server (``python -m mnemo``, de-hosted: there
-is no stdio mode) on an ephemeral loopback port and tests all tools through
+Spawns the real mnemo HTTP MCP server (``python -m mnemo``; stdio is covered by
+``test_stdio_and_profile.py``) on an ephemeral loopback port and tests all tools through
 the streamable-HTTP MCP protocol. Uses a temp directory for the instance home
 -- all tests work offline (local ONNX embedding).
 
@@ -81,7 +81,7 @@ def _build_local_replay_env(
     data_dir = tmp_path / "local-data"
     temp_dir = tmp_path / "local-temp"
     # NOTE: no DB_PATH/MNEMO_DB_PATH — the de-hosted server derives its store
-    # from ~/.mnemo/ (HOME/USERPROFILE above). Exporting them would split the
+    # from ~/.n24q02m/mnemo/ (HOME/USERPROFILE above). Exporting them would split the
     # alembic target from the runtime DB and the server exits during lifespan.
     env = {
         **parent_env,

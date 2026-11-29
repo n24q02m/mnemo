@@ -3,7 +3,7 @@
 One cell (``base_url + api_key + model``, plain OpenAI-spec HTTP via
 hull-core) serves every chat-shaped task: compression, entity extraction,
 consolidation summaries. The host configures the cell in
-``~/.mnemo/config.toml`` (or ``HULL_CHAT_API_KEY``); an unconfigured cell
+``~/.n24q02m/mnemo/config.toml`` (or ``HULL_CHAT_API_KEY``); an unconfigured cell
 skips optional enrichment — it never falls back to another provider.
 
 Each call leases a credential from that provider's key pool, so a 401/429 on

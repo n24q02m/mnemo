@@ -44,7 +44,7 @@ def test_replay_env_retains_only_process_launch_essentials(monkeypatch, tmp_path
         "DISABLE_LOCAL_EMBED",
         "DISABLE_LOCAL_RERANK",
     }
-    # The de-hosted store derives from ~/.mnemo/ — exporting DB_PATH would
+    # The de-hosted store derives from ~/.n24q02m/mnemo/ — exporting DB_PATH would
     # split alembic's target from the runtime DB and crash the lifespan.
     assert "DB_PATH" not in env and "MNEMO_DB_PATH" not in env
 

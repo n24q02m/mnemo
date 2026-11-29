@@ -1,6 +1,7 @@
-"""Console-script entry for mnemo (de-host HTTP-only).
+"""Console-script entry for mnemo.
 
-Bare invocation starts the HTTP MCP server; subcommands run one-shot
+Bare invocation starts the HTTP MCP server, ``mcp`` serves stdio (``mcp
+--http`` serves HTTP); the other subcommands run one-shot
 operator actions (auth token hashing, warmup, config bootstrap and edits).
 """
 

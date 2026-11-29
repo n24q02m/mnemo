@@ -3,9 +3,9 @@
 mnemo used to resolve exactly one key per task cell, so a revoked or
 rate-limited key took the whole feature down: compression skipped, cloud
 embedding failed, rerank fell back to local. The cell shape is unchanged --
-``base_url + api_key + model`` in ``~/.mnemo/config.toml`` -- and hull keeps an
+``base_url + api_key + model`` in ``~/.n24q02m/mnemo/config.toml`` -- and hull keeps an
 ordered **pool** of credentials per provider identity in
-``~/.mnemo/credentials.db``:
+``~/.n24q02m/mnemo/credentials.db``:
 
 * every provider call leases the highest-priority usable credential, makes the
   request with that credential's own ``api_key``/``base_url`` and records the
@@ -57,7 +57,7 @@ if TYPE_CHECKING:
     from hull_core.providers.openai_spec import OpenAICompatClient
 
 # Instance-local store next to ``memories.db``: credential scope follows the
-# instance (``~/.mnemo``), not the machine-wide ``~/.hull`` database that other
+# instance (``~/.n24q02m/mnemo``), not the machine-wide ``~/.hull`` database that other
 # hull products own.
 STORE_FILENAME = "credentials.db"
 
@@ -75,7 +75,7 @@ _warned_scopes: set[str] = set()
 
 
 def store_path() -> Path:
-    """The instance credential store: ``~/.mnemo/credentials.db``."""
+    """The instance credential store: ``~/.n24q02m/mnemo/credentials.db``."""
     from mnemo.runtime import mnemo_config_dir
 
     return mnemo_config_dir() / STORE_FILENAME
