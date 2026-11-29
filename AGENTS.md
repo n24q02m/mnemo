@@ -1,10 +1,12 @@
 # AGENTS.md - mnemo
 
-MCP Server cho AI memory. Python 3.13, uv, hatchling, src layout.
-Post-de-host (2026-09): server la MOT HTTP Streamable endpoint tren hull-core
-(auth `no-auth|token|multi` + per-namespace SQLite), local SQLite (WAL) la
-storage authority duy nhat. Khong con stdio transport, Cloudflare deploy,
-passport sync, setup form, hay multi-provider key dispatch.
+MCP Server cho AI memory. Python `>=3.11.5,<3.15` (dev pin 3.13 trong
+`.python-version`; README dung `uvx --python 3.14`), uv, hatchling, src layout.
+Post-de-host (2026-09): server tren hull-core noi stdio (`n24q02m-mnemo mcp`)
+va Streamable HTTP (bare `n24q02m-mnemo` hoac `mcp --http`; auth
+`no-auth|token|multi` + per-namespace SQLite), local SQLite (WAL) la storage
+authority duy nhat. Khong con Cloudflare deploy, passport sync, setup form,
+hay multi-provider key dispatch.
 Hybrid search: FTS5 + sqlite-vec. 13 tools: 11 specialized memory tools
 (add_memory, search_memory, list_memories, update_memory, delete_memory,
 export_memories, import_memories, memory_stats, restore_memory,
@@ -40,7 +42,7 @@ uv run pytest tests/test_db.py::TestSearch::test_basic -v  # single test
 
 # Build & Run
 uv build
-uv run n24q02m-mnemo                    # HTTP server (bind tu ~/.mnemo/config.toml)
+uv run n24q02m-mnemo                    # HTTP server (bind tu ~/.n24q02m/mnemo/config.toml)
 uv run n24q02m-mnemo config-init        # ghi template config
 uv run n24q02m-mnemo warmup             # pre-download local ONNX embed model
 
@@ -65,7 +67,7 @@ mise run fix       # ruff fix + format
 src/mnemo/
   __main__.py      # python -m mnemo entrypoint
   cli.py           # n24q02m-mnemo entry (alias mnemo-mcp): bare = HTTP server; subcommands
-                   # (config-init, config init|path|show|get|set, warmup,
+                   # (mcp [--http], config-init, config init|path|show|get|set, warmup,
                    # token-hash, token-verify, encrypt, decrypt)
   server.py        # FastMCP tools/resources/prompts + hull HTTP app
   runtime.py       # bridge sang hull-core: settings, model cells, auth,
@@ -95,7 +97,7 @@ tests/             # 1:1 mapping voi source modules
 
 ## Env vars
 
-- `MNEMO_DB_PATH` / `DB_PATH` -- default `~/.mnemo/memories.db`
+- `MNEMO_DB_PATH` / `DB_PATH` -- default `~/.n24q02m/mnemo/memories.db`
 - `MNEMO_ENCRYPTION_KEY` -- opt-in at-rest encryption (`hex:`/`base64:` raw
   key or passphrase); fail-closed when missing or wrong. Existing stores:
   `n24q02m-mnemo encrypt|decrypt` (server stopped). See README
@@ -131,11 +133,16 @@ tests/             # 1:1 mapping voi source modules
 
 ## Client config
 
-Server chi noi Streamable HTTP -- khong co stdio spawn. Chay instance roi
-point client vao endpoint:
+Stdio (client spawn process):
 
 ```bash
-uvx --python 3.13 n24q02m-mnemo   # http://127.0.0.1:8000/mcp (no-auth default)
+uvx --python 3.14 n24q02m-mnemo mcp
+```
+
+Streamable HTTP (chay instance roi point client vao endpoint):
+
+```bash
+uvx --python 3.14 n24q02m-mnemo   # http://127.0.0.1:8000/mcp (no-auth default)
 ```
 
 ```json
@@ -146,10 +153,10 @@ uvx --python 3.13 n24q02m-mnemo   # http://127.0.0.1:8000/mcp (no-auth default)
 }
 ```
 
-Provider cells song trong `~/.mnemo/config.toml` (`n24q02m-mnemo config-init`):
+Provider cells song trong `~/.n24q02m/mnemo/config.toml` (`n24q02m-mnemo config-init`):
 `[models.<task>]` = `base_url` + `api_key` + `model`, OpenRouter pre-wired.
 Key co the dat trong file hoac qua `HULL_<TASK>_API_KEY`; key do chi la seed
-cho key pool cua hull (`~/.mnemo/credentials.db`, rotate tren 401/403/429/5xx,
+cho key pool cua hull (`~/.n24q02m/mnemo/credentials.db`, rotate tren 401/403/429/5xx,
 named account qua `account = "<id>"`).
 
 ## Embedding architecture
@@ -164,8 +171,12 @@ cell). Never mix vectors from different model identities --
 
 ## Storage authority
 
-- SQLite (`~/.mnemo/memories.db`, WAL) la authority duy nhat. `auth = "multi"`
-  tach per-namespace store `~/.mnemo/subs/<ns>/memories.db`.
+- SQLite (`~/.n24q02m/mnemo/memories.db`, WAL) la authority duy nhat. `auth = "multi"`
+  tach per-namespace store `~/.n24q02m/mnemo/subs/<ns>/memories.db`.
+- Data root = hull `data_dir("mnemo")` (`N24Q02M_HOME` override). Lan dau,
+  neu `~/.n24q02m/mnemo/` chua ton tai, `~/.mnemo/` cu duoc copy sang mot lan
+  (ban cu giu nguyen). Docker image dat `HOME=/data`
+  va tao san root, nen compose phai mount config vao `/data/.n24q02m/mnemo/`.
 - Backup / cross-machine migration = `rclone` BEN NGOAI server; khong co
   embedded sync. Cloudflare D1/Vectorize va GDrive/S3 passport sync da
   removed 2026-09 (history trong git; ARCHITECTURE.md chi giu phan compression).
@@ -183,7 +194,7 @@ PSR v10 (workflow_dispatch) -> PyPI + GitHub Release; eligible stable releases -
 - Dependencies: `fastretrieval>=1.17.0,<2`, `sqlite-vec`, `n24q02m-hull` (PyPI, `>=0.13.0b1,<0.14`).
   Khong con litellm / mcp-core / native provider SDKs -- moi cloud call qua
   hull-core OpenAICompatClient tren per-task cells, xoay vong credential
-  qua key pool cua hull (`mnemo/keys.py`, store `~/.mnemo/credentials.db`).
+  qua key pool cua hull (`mnemo/keys.py`, store `~/.n24q02m/mnemo/credentials.db`).
 - Pre-commit: gitleaks, ruff lint + format, ty check, pytest.
 - Secrets: skret SSM namespace `/mnemo/prod` (region `ap-southeast-1`)
 

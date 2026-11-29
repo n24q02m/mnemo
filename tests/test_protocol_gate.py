@@ -156,7 +156,7 @@ def _build_gate_env(
 
     Mirrors ``_build_local_replay_env`` from ``test_live_protocol.py`` with
     two deltas: no ``DB_PATH`` (the HTTP no-auth path resolves its store via
-    ``Path.home()/.mnemo`` and mixing the two paths breaks first-run
+    ``Path.home()/.n24q02m/mnemo`` and mixing the two paths breaks first-run
     migrations), plus ``MNEMO_HOST``/``MNEMO_PORT`` to pin the bind.
     """
     parent_by_upper = {name.upper(): value for name, value in os.environ.items()}

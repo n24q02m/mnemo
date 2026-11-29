@@ -337,7 +337,7 @@ class CloudEmbeddingBackend:
                 logger.warning(
                     f"API key invalid for {self.model}: {e}. "
                     "Check the api_key of the [models.embed] cell in "
-                    "~/.mnemo/config.toml."
+                    "~/.n24q02m/mnemo/config.toml."
                 )
             else:
                 logger.debug(f"Embedding model {self.model} not available: {e}")

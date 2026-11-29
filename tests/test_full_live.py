@@ -62,7 +62,7 @@ _CELL_KEY_ENV = (
 @pytest.fixture
 async def mcp_session(tmp_path):
     """Start the real mnemo HTTP server with a tmp home, yield ClientSession."""
-    # The de-hosted store derives from ~/.mnemo/ — HOME/USERPROFILE isolate it.
+    # The de-hosted store derives from ~/.n24q02m/mnemo/ — HOME/USERPROFILE isolate it.
     # Exporting DB_PATH would split alembic's target and crash the lifespan.
     home = tmp_path / "home"
     env = {

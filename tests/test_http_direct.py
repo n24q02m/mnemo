@@ -24,7 +24,7 @@ pytestmark = [pytest.mark.live, pytest.mark.timeout(120)]
 
 
 def _server_env(tmp_path: Path) -> dict[str, str]:
-    """Parent env + an isolated ``~/.mnemo`` instance home under tmp_path."""
+    """Parent env + an isolated ``~/.n24q02m/mnemo`` instance home under tmp_path."""
     home = tmp_path / "home"
     return {
         **os.environ,

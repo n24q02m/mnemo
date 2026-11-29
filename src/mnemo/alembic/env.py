@@ -45,7 +45,7 @@ def _resolve_db_url() -> str:
     2. ``-x db_path=/abs/path`` Alembic CLI override.
     3. ``MNEMO_DB_PATH`` environment variable.
     4. ``alembic.ini`` ``sqlalchemy.url`` value.
-    5. Default ``~/.mnemo/memories.db``.
+    5. Default ``~/.n24q02m/mnemo/memories.db``.
     """
     opened = config.attributes.get("db_path")
     if opened is not None:

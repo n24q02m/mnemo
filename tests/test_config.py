@@ -1,6 +1,6 @@
 """Tests for mnemo.config — product-local Settings after the de-host.
 
-Provider/auth/cell configuration moved to hull-core (~/.mnemo/config.toml,
+Provider/auth/cell configuration moved to hull-core (~/.n24q02m/mnemo/config.toml,
 see tests for runtime); only env-driven product fields live here.
 """
 

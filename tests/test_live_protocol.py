@@ -81,7 +81,7 @@ def _build_local_replay_env(
     data_dir = tmp_path / "local-data"
     temp_dir = tmp_path / "local-temp"
     # NOTE: no DB_PATH/MNEMO_DB_PATH — the de-hosted server derives its store
-    # from ~/.mnemo/ (HOME/USERPROFILE above). Exporting them would split the
+    # from ~/.n24q02m/mnemo/ (HOME/USERPROFILE above). Exporting them would split the
     # alembic target from the runtime DB and the server exits during lifespan.
     env = {
         **parent_env,

@@ -25,7 +25,7 @@ cells are configured, and the auth mode.
 
 **Returns:**
 - `database`: `path` (the SQLite store backing the caller's namespace,
-  default `~/.mnemo/memories.db`), `total_memories`, `categories` (memory
+  default `~/.n24q02m/mnemo/memories.db`), `total_memories`, `categories` (memory
   count by category), `vec_enabled`
 - `embedding`: `model`, `dims` (storage dimensions), `available` (`null`
   model = FTS-only mode)
@@ -94,7 +94,7 @@ through hull-core per-task cells -- each an independent
 | `[models.jev_score]` | jev-score calls |
 
 OpenRouter is the pre-wired default (`n24q02m-mnemo config-init` writes
-`~/.mnemo/config.toml`).
+`~/.n24q02m/mnemo/config.toml`).
 To use a different provider -- including a self-hosted Ollama/vLLM -- edit
 the cell's `base_url`/`model` in the instance `config.toml`. Keys are
 host-only material (instance config, or the `HULL_<TASK>_API_KEY` env
@@ -115,8 +115,8 @@ rate-limited key no longer disables the feature.
 | any other status | error re-raised, credential state untouched |
 | nothing usable | `ProviderCredentialsExhausted`: pool counts + earliest retry, key redacted |
 
-- Storage: `~/.mnemo/credentials.db` (SQLite WAL) with each key sealed by
-  `~/.mnemo/.credential-key`. Health views carry a 4-character hint only —
+- Storage: `~/.n24q02m/mnemo/credentials.db` (SQLite WAL) with each key sealed by
+  `~/.n24q02m/mnemo/.credential-key`. Health views carry a 4-character hint only —
   never a key.
 - Add keys through the library
   (`hull_core.credentials.CredentialStore.add_credential(provider, key,
@@ -140,7 +140,7 @@ rate-limited key no longer disables the feature.
 |----------|---------|-------------|
 | `MNEMO_HOST` | `[server] host` (`127.0.0.1`) | HTTP bind host override |
 | `MNEMO_PORT` | `[server] port` (`8000`) | HTTP bind port override |
-| `MNEMO_DB_PATH` | `~/.mnemo/memories.db` | SQLite database path (WAL) |
+| `MNEMO_DB_PATH` | `~/.n24q02m/mnemo/memories.db` | SQLite database path (WAL) |
 | `MNEMO_AUTH_TOKEN` | (none) | Token read by `n24q02m-mnemo token-hash` (prompts when unset). The auth mode itself is `[server] auth` in `config.toml` |
 | `DEDUP_THRESHOLD` | `0.92` capture / `0.9` add | Dedup similarity threshold |
 | `COMPRESSION_ENABLED` | `true` | LLM compression on capture (needs `[models.chat]` cell) |
@@ -151,9 +151,9 @@ rate-limited key no longer disables the feature.
 
 ## Storage and backup
 
-Two SQLite files (WAL) under `~/.mnemo/`: `memories.db` (memories, vectors,
+Two SQLite files (WAL) under `~/.n24q02m/mnemo/`: `memories.db` (memories, vectors,
 `subs/<ns>/memories.db` per namespace) and `credentials.db` (provider key
-pools + named accounts, keys sealed with `~/.mnemo/.credential-key`). There is
+pools + named accounts, keys sealed with `~/.n24q02m/mnemo/.credential-key`). There is
 no built-in sync; backup/sync with `rclone` outside the server (cron or
 manual) — backing up `credentials.db` without `.credential-key` restores
 unreadable envelopes.

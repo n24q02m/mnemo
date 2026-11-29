@@ -8,7 +8,7 @@
 # by the `mnemo-data` volume.
 #
 # Auth + bind: read from the instance config, not env vars. Mount your
-# ~/.mnemo/config.toml into the volume path below. A published listener
+# ~/.n24q02m/mnemo/config.toml into the volume path below. A published listener
 # must NOT use auth = "no-auth" (the server refuses non-loopback binds in
 # no-auth mode); use "token" (shared token) or "multi" (+ users.toml):
 #
@@ -34,7 +34,7 @@ services:
       - REINDEX_ON_MODEL_CHANGE=${REINDEX_ON_MODEL_CHANGE:-false}
     volumes:
       - mnemo-data:/data
-      - ./mnemo-config/config.toml:/data/.mnemo/config.toml:ro
-      # - ./mnemo-config/users.toml:/data/.mnemo/users.toml:ro  # auth = "multi"
+      - ./mnemo-config/config.toml:/data/.n24q02m/mnemo/config.toml:ro
+      # - ./mnemo-config/users.toml:/data/.n24q02m/mnemo/users.toml:ro  # auth = "multi"
 volumes:
   mnemo-data:

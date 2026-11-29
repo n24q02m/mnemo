@@ -203,7 +203,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     envelope = results.err(
                         results.AUTH_DENIED,
                         "--paid requires the [models.chat] cell "
-                        "(api_key in ~/.mnemo/config.toml or HULL_CHAT_API_KEY)",
+                        "(api_key in ~/.n24q02m/mnemo/config.toml or HULL_CHAT_API_KEY)",
                     )
                 else:
                     provider = BoundedReflectProvider(

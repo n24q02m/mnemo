@@ -2,20 +2,20 @@
 
 One place wires the shared-core seams together:
 
-- instance settings: ``~/.mnemo/config.toml`` (auth mode + bind + per-task
+- instance settings: ``~/.n24q02m/mnemo/config.toml`` (auth mode + bind + per-task
   provider cells), loaded via :func:`hull_core.config.settings.load_settings`
   with mnemo's config dir;
 - identity: the request-scoped :class:`hull_core.auth.context.AuthContext`
   published by :class:`hull_core.auth.asgi.HullAuthMiddleware`;
 - per-sub storage roots: each namespace gets its own
-  ``~/.mnemo/subs/<namespace>/memories.db`` so mode-3 users on one process
+  ``~/.n24q02m/mnemo/subs/<namespace>/memories.db`` so mode-3 users on one process
   can never read each other's memories (spec §4 Q2). The host-root store
-  ``~/.mnemo/memories.db`` serves the shared ``default`` namespace;
+  ``~/.n24q02m/mnemo/memories.db`` serves the shared ``default`` namespace;
 - provider clients: one pool-backed
   :class:`mnemo.keys.PooledClient` per task cell (embed / rerank / chat /
   jev_score), built with the mode-derived SSRF policy (loopback self-hosted
   providers are a no-auth single-instance feature only). Each call leases a
-  credential from that provider's pool in ``~/.mnemo/credentials.db`` and
+  credential from that provider's pool in ``~/.n24q02m/mnemo/credentials.db`` and
   records the outcome, so one revoked or rate-limited key no longer disables
   the feature.
 """
@@ -52,7 +52,7 @@ DEFAULT_EMBEDDING_DIMS = 1024
 # Namespace used by mode 1/2 (no-auth / shared token): one shared namespace.
 DEFAULT_NAMESPACE = "default"
 
-# Mode-3 namespaces become path segments under ~/.mnemo/subs/; keep them
+# Mode-3 namespaces become path segments under ~/.n24q02m/mnemo/subs/; keep them
 # filesystem-safe so one user can never escape their own store.
 _NAMESPACE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
@@ -81,7 +81,7 @@ def _cached_settings(config_dir: Path, mtime: float) -> HullSettings:
 
 
 def hull_settings() -> HullSettings:
-    """Load ``~/.mnemo/config.toml`` (cached per file mtime; tests can reset)."""
+    """Load ``~/.n24q02m/mnemo/config.toml`` (cached per file mtime; tests can reset)."""
     config_dir = mnemo_config_dir()
     path = config_dir / "config.toml"
     return _cached_settings(config_dir, path.stat().st_mtime if path.is_file() else 0.0)
@@ -99,7 +99,7 @@ def load_users_for(settings: HullSettings) -> dict[str, User] | None:
         return None
     if settings.server.users_file is None:
         raise RuntimeError(
-            "auth = 'multi' requires [server] users_file (default ~/.mnemo/users.toml)"
+            "auth = 'multi' requires [server] users_file (default ~/.n24q02m/mnemo/users.toml)"
         )
     return load_users(settings.server.users_file)
 
@@ -128,7 +128,7 @@ def current_sub() -> str:
 
 
 def validate_namespace(namespace: str) -> str:
-    """Reject namespaces that could escape ``~/.mnemo/subs/``."""
+    """Reject namespaces that could escape ``~/.n24q02m/mnemo/subs/``."""
     if not _NAMESPACE_RE.match(namespace):
         raise ValueError(f"invalid namespace {namespace!r}")
     return namespace
@@ -137,8 +137,8 @@ def validate_namespace(namespace: str) -> str:
 def db_path_for_namespace(namespace: str | None = None) -> Path:
     """Per-namespace store path (spec §4 Q2).
 
-    ``default`` -> ``~/.mnemo/memories.db`` (host root, shared namespace);
-    anything else -> ``~/.mnemo/subs/<namespace>/memories.db`` (isolated).
+    ``default`` -> ``~/.n24q02m/mnemo/memories.db`` (host root, shared namespace);
+    anything else -> ``~/.n24q02m/mnemo/subs/<namespace>/memories.db`` (isolated).
     """
     ns = DEFAULT_NAMESPACE if namespace is None else namespace
     if ns == DEFAULT_NAMESPACE:

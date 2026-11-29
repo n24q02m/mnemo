@@ -1,6 +1,6 @@
 # mnemo instance config (host-owned). Copy to mnemo-config/config.toml and
-# edit; the HTTP compose mounts it read-only at /data/.mnemo/config.toml
-# (the image sets HOME=/data, so this IS ~/.mnemo/config.toml in-container).
+# edit; the HTTP compose mounts it read-only at /data/.n24q02m/mnemo/config.toml
+# (the image sets HOME=/data, so this IS ~/.n24q02m/mnemo/config.toml in-container).
 #
 # Token setup for auth = "token":
 #   1. mint a token:  python -c "import secrets; print(secrets.token_urlsafe(32))"
@@ -27,7 +27,7 @@ auth = "token"
 # HULL_CHAT_API_KEY / HULL_JEV_SCORE_API_KEY (host-only, never end-user).
 #
 # api_key seeds an ordered credential POOL per provider identity (stored in
-# ~/.mnemo/credentials.db with the keys sealed); the pool rotates on
+# ~/.n24q02m/mnemo/credentials.db with the keys sealed); the pool rotates on
 # 401/403/429/5xx and is the only thing that changes when a key dies. Optional
 # selectors:
 #   provider = "openrouter"      # pool identity; derived from base_url when absent

@@ -23,7 +23,7 @@ not repeat the number, so a release never leaves it stale.
   server binds plain HTTP). Public OCI image publication is discontinued —
   build containers from source (`docker build --target http`) or use
   `docker-compose.http.yml`.
-- Local state is machine-bound under `~/.mnemo/` (TC-Local): `config.toml`,
+- Local state is machine-bound under `~/.n24q02m/mnemo/` (TC-Local): `config.toml`,
   `memories.db`, per-namespace `subs/<ns>/memories.db`.
 
 ## Install
@@ -50,7 +50,7 @@ Any MCP client: point it at the `/mcp` endpoint of a running instance
 ```bash
 # Dev: no-auth, loopback only
 uv run n24q02m-mnemo                    # binds 127.0.0.1:8000, auth = "no-auth" by default
-uv run n24q02m-mnemo config-init        # writes ~/.mnemo/config.toml from the template
+uv run n24q02m-mnemo config-init        # writes ~/.n24q02m/mnemo/config.toml from the template
 
 # Always-on: docker compose (token auth, loopback-published port)
 cp mnemo-config/config.example.toml mnemo-config/config.toml   # edit auth + token_hash
@@ -76,9 +76,9 @@ stored hash. Clients send the token as a Bearer credential
 
 | Mode | Bind | Storage | Who can read data |
 |---|---|---|---|
-| `no-auth` (default) | loopback only (non-loopback bind refused) | `~/.mnemo/memories.db` | Only your OS user |
+| `no-auth` (default) | loopback only (non-loopback bind refused) | `~/.n24q02m/mnemo/memories.db` | Only your OS user |
 | `token` | any | same, one shared `default` namespace | Anyone holding the shared token |
-| `multi` | any | per-namespace `~/.mnemo/subs/<ns>/memories.db` via `users.toml` | Each token holder sees only their namespace |
+| `multi` | any | per-namespace `~/.n24q02m/mnemo/subs/<ns>/memories.db` via `users.toml` | Each token holder sees only their namespace |
 
 ## Build, run, and verify
 
@@ -115,9 +115,9 @@ ordered **pool** per provider identity, implemented in hull
 (`hull_core.credentials`: `CredentialStore`, `KeyPool`, `AccountRegistry`) and
 adopted by every mnemo provider call site (`mnemo/keys.py`):
 
-- Store: `~/.mnemo/credentials.db` (SQLite WAL, tables
+- Store: `~/.n24q02m/mnemo/credentials.db` (SQLite WAL, tables
   `provider_credentials` / `provider_accounts`), keys AES-256-GCM sealed with
-  `~/.mnemo/.credential-key` (created once, `0600`). Instance-scoped on
+  `~/.n24q02m/mnemo/.credential-key` (created once, `0600`). Instance-scoped on
   purpose: the machine-wide `~/.hull/hull.db` belongs to other hull products.
 - Call path: lease the highest-priority usable credential → build the hull
   `OpenAICompatClient` from that credential (`api_key` + `base_url`; the *cell*
@@ -156,10 +156,10 @@ adopted by every mnemo provider call site (`mnemo/keys.py`):
 
 - Provider keys are host-only material (`config.toml` /
   `HULL_<TASK>_API_KEY`, or the sealed pool store
-  `~/.mnemo/credentials.db`), never visible to MCP clients. No key reaches a
+  `~/.n24q02m/mnemo/credentials.db`), never visible to MCP clients. No key reaches a
   log line, an error message, or a tool response: pool health is exposed only
   as a 4-character hint.
-- Every storage artifact lives under `~/.mnemo/` owned by your OS user.
+- Every storage artifact lives under `~/.n24q02m/mnemo/` owned by your OS user.
 - `multi` mode isolates namespaces at the DB-file level; a namespace holder
   cannot see another namespace's memories.
 

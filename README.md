@@ -89,7 +89,7 @@ mcp-name: io.github.n24q02m/mnemo
 - **STM-to-LTM consolidation** -- LLM summarization of related memories in a category
 - **Duplicate detection** -- Warns before adding semantically similar memories
 - **Zero config** -- Fastretrieval's built-in local registry resolves Qwen3 ONNX embedding + reranking, no API keys needed. Optional cloud calls go through per-task `[models.<task>]` provider cells (OpenAI-spec; OpenRouter pre-wired default)
-- **Local-first storage** -- one SQLite file (WAL) under `~/.mnemo/`; backup and cross-machine migration = `rclone` outside the server (no embedded sync)
+- **Local-first storage** -- one SQLite file (WAL) under `~/.n24q02m/mnemo/`; backup and cross-machine migration = `rclone` outside the server (no embedded sync). An existing `~/.mnemo/` from an older release is copied to `~/.n24q02m/mnemo/` once, on the first start that finds no `~/.n24q02m/mnemo/`; the old directory is left untouched
 - **Encryption at rest (opt-in)** -- with `MNEMO_ENCRYPTION_KEY` set, memory text, tags, source and subject are stored AES-256-GCM encrypted; `n24q02m-mnemo encrypt` / `decrypt` convert an existing store (see [Encryption at rest](#encryption-at-rest))
 - **Plugin trinity** -- Ships `/recall-context` + `/memory-commit` skills and SessionStart + opt-in PostToolUse hooks (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
 - **Proactive memory** -- Tool descriptions and skills guide AI to save preferences, decisions, facts at the right moment
@@ -368,7 +368,7 @@ Server operator CLI (`n24q02m-mnemo`; a bare invocation starts the HTTP server):
 n24q02m-mnemo                       # start the Streamable HTTP MCP server
                                 # (bind host/port from config.toml or MNEMO_HOST/MNEMO_PORT)
 
-n24q02m-mnemo config-init [--force] # write ~/.mnemo/config.toml from the template
+n24q02m-mnemo config-init [--force] # write ~/.n24q02m/mnemo/config.toml from the template
 n24q02m-mnemo config path|show      # print the config path / the file (template if absent)
 n24q02m-mnemo config get server.port          # print one value (dotted key)
 n24q02m-mnemo config set server.port 8001     # set one value in place, keeping comments
@@ -405,7 +405,7 @@ fine for trying the server locally. The MCP endpoint is
 `http://127.0.0.1:8000/mcp`. For a real config, bootstrap one and edit it:
 
 ```bash
-uv run n24q02m-mnemo config-init   # writes ~/.mnemo/config.toml from the template
+uv run n24q02m-mnemo config-init   # writes ~/.n24q02m/mnemo/config.toml from the template
 ```
 
 ### Always-on: `docker compose` (token auth, loopback-published port)
@@ -465,7 +465,7 @@ point at a local OpenAI-spec server, or all cloud. Keys are host-only
 ### Provider keys: rotation across several credentials
 
 A cell's key is the seed of an ordered **credential pool** per provider
-identity (`hull_core.credentials`, stored under `~/.mnemo/credentials.db`, keys
+identity (`hull_core.credentials`, stored under `~/.n24q02m/mnemo/credentials.db`, keys
 sealed at rest). Every provider call leases the highest-priority usable
 credential, records the outcome, and rotates:
 
@@ -505,14 +505,14 @@ Public OCI image publication is discontinued. Existing historical registry tags 
 ## Trust Model
 
 mnemo is **TC-Local** (machine-bound): every storage artifact lives under
-`~/.mnemo/` owned by your OS user, and provider keys are host-only config
+`~/.n24q02m/mnemo/` owned by your OS user, and provider keys are host-only config
 (`config.toml` / `HULL_<TASK>_API_KEY`), never visible to MCP clients.
 
 | `[server] auth` | Bind allowed | Storage | Who can read your data? |
 |---|---|---|---|
-| `no-auth` (default) | loopback only (non-loopback bind refused) | `~/.mnemo/memories.db` + `config.toml` | Only your OS user |
+| `no-auth` (default) | loopback only (non-loopback bind refused) | `~/.n24q02m/mnemo/memories.db` + `config.toml` | Only your OS user |
 | `token` | any | same, one shared `default` namespace | Anyone holding the shared token |
-| `multi` | any | per-namespace `~/.mnemo/subs/<ns>/memories.db` (via `users.toml`) | Each token holder sees only their own namespace |
+| `multi` | any | per-namespace `~/.n24q02m/mnemo/subs/<ns>/memories.db` (via `users.toml`) | Each token holder sees only their own namespace |
 
 ## License
 

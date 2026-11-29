@@ -264,7 +264,7 @@ async def lifespan(server: FastMCP) -> AsyncGenerator[dict]:
     Embedding backend init runs as a background task so the server accepts
     connections immediately. Tools gracefully degrade to FTS5-only search
     until the embedding model is ready. The host-root store
-    (``~/.mnemo/memories.db``) serves the shared default namespace; mode-3
+    (``~/.n24q02m/mnemo/memories.db``) serves the shared default namespace; mode-3
     namespaces resolve their own per-sub store lazily in :func:`_get_ctx`.
     """
     # 0. Seed the provider key pools from any legacy single-key cells
@@ -406,7 +406,7 @@ def _resolve_state(lc: dict) -> tuple[MemoryDB, str | None, int]:
 
     The lifespan opens the host-root store for the shared default namespace.
     In multi mode every other namespace gets its own isolated
-    ``~/.mnemo/subs/<namespace>/memories.db`` (cached per process), so two
+    ``~/.n24q02m/mnemo/subs/<namespace>/memories.db`` (cached per process), so two
     users on one process can never read each other's data.
     """
     db: MemoryDB = lc["db"]
@@ -1388,7 +1388,7 @@ async def _handle_consolidate(
     if not _cell_ready("chat"):
         return {
             "error": "Consolidation requires the [models.chat] provider cell",
-            "suggestion": "Configure the cell (base_url/api_key/model) in ~/.mnemo/config.toml.",
+            "suggestion": "Configure the cell (base_url/api_key/model) in ~/.n24q02m/mnemo/config.toml.",
         }
 
     if not category:
@@ -2351,7 +2351,7 @@ def run_server_blocking(
     """Blocking entry point: acquire the lifecycle lock, serve until stopped.
 
     The ONLY way mnemo runs (spec §3): one HTTP process, MCP endpoint at
-    ``http://host:port/mcp``, auth per ``~/.mnemo/config.toml`` ([server]
+    ``http://host:port/mcp``, auth per ``~/.n24q02m/mnemo/config.toml`` ([server]
     auth = no-auth | token | multi). In no-auth mode a non-loopback bind is
     refused — an unauthenticated listener must never leave localhost.
     """
@@ -2370,7 +2370,7 @@ def run_server_blocking(
         raise ServerConfigError(
             f"auth = 'no-auth' only permits loopback binds, refusing host "
             f"{bind_host!r} (set [server] auth to 'token' or 'multi' in "
-            "~/.mnemo/config.toml for a shared listener)"
+            "~/.n24q02m/mnemo/config.toml for a shared listener)"
         )
 
     lock = LifecycleLock("mnemo", bind_port)
@@ -2399,7 +2399,7 @@ def main() -> None:
 
     De-host: there is no stdio spawn mode and no ``--oauth`` flag anymore —
     the server is always the HTTP MCP endpoint. Bind host/port come from
-    ``~/.mnemo/config.toml`` ([server] host/port), overridable via
+    ``~/.n24q02m/mnemo/config.toml`` ([server] host/port), overridable via
     MNEMO_HOST / MNEMO_PORT env for container deployments.
     """
     host = os.environ.get("MNEMO_HOST") or None
