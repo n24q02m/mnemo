@@ -1,12 +1,11 @@
 # CLAUDE.md - mnemo
 
 MCP Server cho AI memory. Python `>=3.11.5,<3.15` (dev pin 3.13 trong
-`.python-version`; README dung `uvx --python 3.14`), uv, hatchling, src layout.
-Post-de-host (2026-09): server tren hull-core noi stdio (`n24q02m-mnemo mcp`)
-va Streamable HTTP (bare `n24q02m-mnemo` hoac `mcp --http`; auth
-`no-auth|token|multi` + per-namespace SQLite), local SQLite (WAL) la storage
-authority duy nhat. Khong con Cloudflare deploy, passport sync, setup form,
-hay multi-provider key dispatch.
+`.python-version`), uv, hatchling, src layout. Post-de-host (2026-09): server
+tren hull-core noi stdio (`n24q02m-mnemo mcp`) va Streamable HTTP (bare
+`n24q02m-mnemo` hoac `mcp --http`; auth `no-auth|token|multi` + per-namespace
+SQLite), local SQLite (WAL) la storage authority duy nhat. Khong con
+Cloudflare deploy, passport sync, setup form, hay multi-provider key dispatch.
 Hybrid search: FTS5 + sqlite-vec. 13 tools: 11 specialized memory tools
 (add_memory, search_memory, list_memories, update_memory, delete_memory,
 export_memories, import_memories, memory_stats, restore_memory,
@@ -133,16 +132,11 @@ tests/             # 1:1 mapping voi source modules
 
 ## Client config
 
-Stdio (client spawn process):
+Stdio (client spawn) hoac Streamable HTTP (chay instance, point client vao URL):
 
 ```bash
-uvx --python 3.14 n24q02m-mnemo mcp
-```
-
-Streamable HTTP (chay instance roi point client vao endpoint):
-
-```bash
-uvx --python 3.14 n24q02m-mnemo   # http://127.0.0.1:8000/mcp (no-auth default)
+uvx --python 3.14 n24q02m-mnemo mcp   # stdio
+uvx --python 3.14 n24q02m-mnemo       # http://127.0.0.1:8000/mcp (no-auth default)
 ```
 
 ```json
@@ -173,10 +167,9 @@ cell). Never mix vectors from different model identities --
 
 - SQLite (`~/.n24q02m/mnemo/memories.db`, WAL) la authority duy nhat. `auth = "multi"`
   tach per-namespace store `~/.n24q02m/mnemo/subs/<ns>/memories.db`.
-- Data root = hull `data_dir("mnemo")` (`N24Q02M_HOME` override). Lan dau,
-  neu `~/.n24q02m/mnemo/` chua ton tai, `~/.mnemo/` cu duoc copy sang mot lan
-  (ban cu giu nguyen). Docker image dat `HOME=/data`
-  va tao san root, nen compose phai mount config vao `/data/.n24q02m/mnemo/`.
+- Data root = hull `data_dir("mnemo")` (`N24Q02M_HOME` override). Lan dau, neu
+  root chua ton tai, `~/.mnemo/` cu duoc copy sang mot lan (ban cu giu nguyen).
+  Docker image dat `HOME=/data`, nen compose mount config vao `/data/.n24q02m/mnemo/`.
 - Backup / cross-machine migration = `rclone` BEN NGOAI server; khong co
   embedded sync. Cloudflare D1/Vectorize va GDrive/S3 passport sync da
   removed 2026-09 (history trong git; ARCHITECTURE.md chi giu phan compression).
