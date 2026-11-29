@@ -25,8 +25,9 @@ cells are configured, and the auth mode.
 
 **Returns:**
 - `database`: `path` (the SQLite store backing the caller's namespace,
-  default `~/.n24q02m/mnemo/memories.db`), `total_memories`, `categories` (memory
-  count by category), `vec_enabled`
+  default `~/.n24q02m/mnemo/memories.db`; left out for callers of a
+  multi-user server, `auth = "multi"`, since it is a path on the host),
+  `total_memories`, `categories` (memory count by category), `vec_enabled`
 - `embedding`: `model`, `dims` (storage dimensions), `available` (`null`
   model = FTS-only mode)
 - `provider_cells`: `embed` / `rerank` / `chat` / `jev_score`, each `true`
@@ -38,6 +39,12 @@ cells are configured, and the auth mode.
 Change a runtime setting for the current server process. The only valid key
 is `log_level` (`TRACE`, `DEBUG`, `INFO`, `SUCCESS`, `WARNING`, `ERROR`,
 `CRITICAL`).
+
+On a multi-user server (`auth = "multi"`) one process serves every user, so
+`set` returns an error there: settings are operator-only. The operator sets
+them on the host (`LOG_LEVEL` in the server environment, or
+`n24q02m-mnemo config set` / `config.toml` for `[server]` and `[models.*]`)
+and restarts the server.
 
 **Parameters:**
 - `key` (required): setting name

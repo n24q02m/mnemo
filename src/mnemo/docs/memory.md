@@ -153,7 +153,8 @@ Import memories from JSONL string, list of objects, or single object.
 ### `stats` - Get database statistics
 
 Returns total count, categories breakdown, last update time, whether vector
-search is enabled, the database path, and the embedding model and dimensions.
+search is enabled, the database path (left out for callers of a multi-user
+server, `auth = "multi"`), and the embedding model and dimensions.
 
 **Parameters:** None
 

@@ -35,6 +35,7 @@ from mnemo.runtime import (
     build_authenticator,
     cell_configured,
     current_sub,
+    current_user,
     db_path_for_namespace,
     hull_settings,
     model_cell,
@@ -1038,11 +1039,19 @@ async def _handle_stats(ctx: Context | None) -> dict[str, typing.Any]:
     return await _stats_for(_get_ctx(ctx))
 
 
+def _multi_user_caller() -> bool:
+    """True when the caller is one user of a multi-user (``auth = "multi"``) server."""
+    return current_user().mode == "multi"
+
+
 async def _stats_for(
     resolved: tuple[MemoryDB, str | None, int],
 ) -> dict[str, typing.Any]:
     db, embedding_model, embedding_dims = resolved
     s = await asyncio.to_thread(db.stats)
+    if _multi_user_caller():
+        # The store path is a path on the host; a remote user has no use for it.
+        del s["db_path"]
     s["embedding_model"] = embedding_model
     s["embedding_dims"] = embedding_dims
     return s
@@ -2138,13 +2147,17 @@ async def _handle_config_backfill(
 async def _handle_config_status(ctx: Context | None) -> dict[str, typing.Any]:
     db, embedding_model, embedding_dims = _get_ctx(ctx)
     s = await asyncio.to_thread(db.stats)
+    database = {
+        "path": s["db_path"],
+        "total_memories": s["total_memories"],
+        "categories": s["categories"],
+        "vec_enabled": s["vec_enabled"],
+    }
+    if _multi_user_caller():
+        # The store path is a path on the host; a remote user has no use for it.
+        del database["path"]
     return {
-        "database": {
-            "path": s["db_path"],
-            "total_memories": s["total_memories"],
-            "categories": s["categories"],
-            "vec_enabled": s["vec_enabled"],
-        },
+        "database": database,
         "embedding": {
             "model": embedding_model,
             "dims": embedding_dims,
@@ -2161,6 +2174,17 @@ async def _handle_config_status(ctx: Context | None) -> dict[str, typing.Any]:
 async def _handle_config_set(
     key: str | None, value: str | None
 ) -> dict[str, typing.Any]:
+    if _multi_user_caller():
+        # One process serves every user, so its settings belong to the operator.
+        return {
+            "error": "Settings are operator-only on a multi-user server",
+            "suggestion": (
+                "Ask the operator: settings are changed on the host "
+                "(LOG_LEVEL in the server environment, or "
+                "`n24q02m-mnemo config set` / config.toml) "
+                "followed by a server restart."
+            ),
+        }
     if not key or value is None:
         return {
             "error": "key and value are required for set",

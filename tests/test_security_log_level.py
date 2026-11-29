@@ -11,10 +11,6 @@ def mock_version(name):
     raise importlib.metadata.PackageNotFoundError(name)
 
 
-patcher = patch("importlib.metadata.version", side_effect=mock_version)
-patcher.start()
-
-
 @pytest.fixture
 def mock_dependencies():
     mock_db = MagicMock()
@@ -41,7 +37,10 @@ def mock_dependencies():
         "fastmcp_tasks": mock_fastmcp_tasks,
         "hull_core.server": mock_hull_server,
     }
-    with patch.dict(sys.modules, modules_to_patch):
+    with (
+        patch("importlib.metadata.version", side_effect=mock_version),
+        patch.dict(sys.modules, modules_to_patch),
+    ):
         if "mnemo.server" in sys.modules:
             del sys.modules["mnemo.server"]
         yield
