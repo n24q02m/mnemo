@@ -9,7 +9,7 @@ A volume created by an image older than v2.25.0 keeps its data in
 ``/data/.mnemo``. A bind mount inside the server dir makes Docker create that
 dir, owned by root, before the server starts: the one-time legacy copy is then
 skipped and the server cannot write there. A one-shot step that mounts only
-the volume therefore has to resolve the data root first.
+the volume therefore has to resolve the same data root first.
 """
 
 from __future__ import annotations
@@ -79,13 +79,15 @@ def _compose_env(service: dict) -> dict[str, str]:
     return env
 
 
-def _server_dir_in_image(monkeypatch, tmp_path) -> PurePosixPath:
-    """Where mnemo_config_dir() lands inside the running container.
+def _server_dir_in_image(
+    monkeypatch, tmp_path, service: str = "mnemo"
+) -> PurePosixPath:
+    """Where mnemo_config_dir() lands inside the container of ``service``.
 
     Absolute container paths are rebased under ``tmp_path`` so the real
     resolution code runs on the host, then mapped back to POSIX form.
     """
-    env = {**_runtime_stage_env(), **_compose_env(_compose()["services"]["mnemo"])}
+    env = {**_runtime_stage_env(), **_compose_env(_compose()["services"][service])}
     assert "HOME" in env, "Dockerfile no longer sets HOME"
     env.setdefault("USERPROFILE", env["HOME"])
     for var in _DIR_VARS:
@@ -115,7 +117,7 @@ def _commented_mounts() -> dict[str, str]:
     return dict(found)
 
 
-def _migrate_step() -> dict:
+def _migrate_step_name() -> str:
     services = _compose()["services"]
     gates = services["mnemo"].get("depends_on") or {}
     steps = [
@@ -125,7 +127,11 @@ def _migrate_step() -> dict:
         and cond.get("condition") == "service_completed_successfully"
     ]
     assert steps, "mnemo must wait for a one-shot step that resolves the data root"
-    return services[steps[0]]
+    return steps[0]
+
+
+def _migrate_step() -> dict:
+    return _compose()["services"][_migrate_step_name()]
 
 
 def test_config_mount_targets_the_server_config_dir(monkeypatch, tmp_path):
@@ -162,6 +168,14 @@ def test_migrate_step_runs_before_any_mount_creates_the_server_dir(
     )
     data_volumes = {v.split(":")[0] for v in mnemo["volumes"] if not v.startswith("./")}
     assert {v.split(":")[0] for v in step["volumes"]} == data_volumes
+
+
+def test_migrate_step_resolves_the_server_dir(monkeypatch, tmp_path):
+    server_dir = _server_dir_in_image(monkeypatch, tmp_path)
+    step_dir = _server_dir_in_image(monkeypatch, tmp_path, _migrate_step_name())
+    assert step_dir == server_dir, (
+        "the migrate step must copy into the dir the server reads"
+    )
 
 
 def test_migrate_step_command_copies_a_legacy_store(monkeypatch, tmp_path):
