@@ -161,6 +161,9 @@ def test_migrate_step_runs_before_any_mount_creates_the_server_dir(
     mnemo = _compose()["services"]["mnemo"]
     assert step.get("image") == mnemo.get("image")
     assert step.get("build") == mnemo.get("build")
+    assert step.get("user") == mnemo.get("user"), (
+        "the migrate step must copy as the user the server writes as"
+    )
     targets = [PurePosixPath(v.split(":")[1]) for v in step.get("volumes", [])]
     assert targets, "the migrate step must mount the data volume"
     assert all(not target.is_relative_to(server_dir) for target in targets), (
