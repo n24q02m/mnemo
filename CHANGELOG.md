@@ -2,6 +2,39 @@
 
 <!-- version list -->
 
+## v2.27.0-beta.3 (2026-11-29)
+
+### Bug Fixes
+
+- Check the compose migrate step copies as the server's user
+  ([#1443](https://github.com/n24q02m/mnemo/pull/1443),
+  [`e41dda7`](https://github.com/n24q02m/mnemo/commit/e41dda7907a61175e4e0a9f85896c1da4079eeeb))
+
+- Check the compose migrate step resolves the dir the server reads
+  ([#1443](https://github.com/n24q02m/mnemo/pull/1443),
+  [`e41dda7`](https://github.com/n24q02m/mnemo/commit/e41dda7907a61175e4e0a9f85896c1da4079eeeb))
+
+- Do not show the host database path to multi-user callers
+  ([#1445](https://github.com/n24q02m/mnemo/pull/1445),
+  [`13e8b4d`](https://github.com/n24q02m/mnemo/commit/13e8b4dbab25f17d73dd01b8ff665a56541224fd))
+
+- Keep AGENTS.md within the 200-line project budget
+  ([#1443](https://github.com/n24q02m/mnemo/pull/1443),
+  [`e41dda7`](https://github.com/n24q02m/mnemo/commit/e41dda7907a61175e4e0a9f85896c1da4079eeeb))
+
+- Migrate pre-v2.25 compose volumes before mounting config
+  ([#1443](https://github.com/n24q02m/mnemo/pull/1443),
+  [`e41dda7`](https://github.com/n24q02m/mnemo/commit/e41dda7907a61175e4e0a9f85896c1da4079eeeb))
+
+- Mount compose config where the server reads it and point docs at ~/.n24q02m/mnemo
+  ([#1443](https://github.com/n24q02m/mnemo/pull/1443),
+  [`e41dda7`](https://github.com/n24q02m/mnemo/commit/e41dda7907a61175e4e0a9f85896c1da4079eeeb))
+
+- Run background tasks as the caller on a multi-user server
+  ([#1444](https://github.com/n24q02m/mnemo/pull/1444),
+  [`ce1079b`](https://github.com/n24q02m/mnemo/commit/ce1079b81d95c655c24debbe383a0f17bb31c875))
+
+
 ## v2.27.0-beta.2 (2026-11-28)
 
 ### Bug Fixes
