@@ -2350,8 +2350,9 @@ def run_server_blocking(
 ) -> None:
     """Blocking entry point: acquire the lifecycle lock, serve until stopped.
 
-    The ONLY way mnemo runs (spec §3): one HTTP process, MCP endpoint at
-    ``http://host:port/mcp``, auth per ``~/.n24q02m/mnemo/config.toml`` ([server]
+    The HTTP transport (spec §3; stdio is :func:`run_stdio`): one HTTP
+    process, MCP endpoint at ``http://host:port/mcp``, auth per
+    ``~/.n24q02m/mnemo/config.toml`` ([server]
     auth = no-auth | token | multi). In no-auth mode a non-loopback bind is
     refused — an unauthenticated listener must never leave localhost.
     """
@@ -2397,8 +2398,9 @@ def run_stdio() -> None:
 def main() -> None:
     """Blocking server entry.
 
-    De-host: there is no stdio spawn mode and no ``--oauth`` flag anymore —
-    the server is always the HTTP MCP endpoint. Bind host/port come from
+    ``python -m mnemo`` and the container image always serve the HTTP MCP
+    endpoint; stdio is ``n24q02m-mnemo mcp`` (:func:`run_stdio`) and there is
+    no ``--oauth`` flag. Bind host/port come from
     ``~/.n24q02m/mnemo/config.toml`` ([server] host/port), overridable via
     MNEMO_HOST / MNEMO_PORT env for container deployments.
     """

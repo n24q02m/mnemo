@@ -69,6 +69,7 @@ dev = [
     "syrupy>=7.0.3",
     "bandit>=1.9.4",
     "psutil>=7.2.2",
+    "pyyaml>=6.0.4",
 ]
 
 [project.scripts]

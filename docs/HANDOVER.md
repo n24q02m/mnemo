@@ -14,10 +14,9 @@ not repeat the number, so a release never leaves it stale.
   `n24q02m-mnemo` (server + config/token subcommands; `mnemo-mcp` is the
   legacy alias of the same entry point) and `mnemo` / `mnemo-pilot` (CLI
   consumer that talks straight to the memory DB — no server needed).
-- **Streamable HTTP only.** The stdio transport was removed post-de-host; the
-  server runs one HTTP MCP endpoint (`/mcp`). Note: the immutable MCP registry
-  metadata for 2.20.0 still declares stdio — the README/runtime is canonical
-  (HTTP-only).
+- **Two transports.** `n24q02m-mnemo mcp` serves stdio (restored in v2.25.0);
+  bare `n24q02m-mnemo`, `n24q02m-mnemo mcp --http` and `python -m mnemo` serve
+  one Streamable HTTP endpoint (`/mcp`). The container image runs HTTP only.
 - Post-de-host the project operates no hosted MCP endpoint; remote access is a
   self-hosted instance on a host you own, fronted by your own TLS proxy (the
   server binds plain HTTP). Public OCI image publication is discontinued —

@@ -1,7 +1,7 @@
 """Spawn the real mnemo HTTP MCP server for live tests.
 
-De-host: mnemo has no stdio mode — ``python -m mnemo`` binds the HTTP MCP
-endpoint at ``http://host:port/mcp`` (auth per ``~/.n24q02m/mnemo/config.toml``;
+``python -m mnemo`` binds the HTTP MCP endpoint (stdio is the separate
+``n24q02m-mnemo mcp`` entry, see ``test_stdio_and_profile.py``) at ``http://host:port/mcp`` (auth per ``~/.n24q02m/mnemo/config.toml``;
 ``no-auth`` on loopback is the default). These helpers spawn that server in
 a subprocess on an ephemeral loopback port and hand out MCP
 ``ClientSession``s over the streamable-HTTP transport. Everything stays on

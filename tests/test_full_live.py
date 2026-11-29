@@ -1,7 +1,7 @@
 """Full/real live MCP protocol tests for mnemo.
 
-Spawns the real mnemo HTTP MCP server (``python -m mnemo``, de-hosted: there
-is no stdio mode) on an ephemeral loopback port and tests ALL tool actions
+Spawns the real mnemo HTTP MCP server (``python -m mnemo``; stdio is covered by
+``test_stdio_and_profile.py``) on an ephemeral loopback port and tests ALL tool actions
 with real data over streamable HTTP. Uses tmp_path for the instance home --
 local ONNX mode (no API keys needed).
 

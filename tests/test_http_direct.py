@@ -3,7 +3,8 @@
 Spawns ``python -m mnemo`` on an ephemeral loopback port and exercises the
 initialize handshake plus ``tools/list`` over the streamable-HTTP MCP
 transport, proving the FastMCP HTTP app is wired directly (no bridge layer in
-front of it). There is no stdio mode post-de-host.
+front of it). stdio (``n24q02m-mnemo mcp``) is covered by
+``test_stdio_and_profile.py``.
 
 Marked ``live`` because it spawns a real subprocess and speaks the MCP
 protocol; excluded from the default ``pytest`` invocation but runs under

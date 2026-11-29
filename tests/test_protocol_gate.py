@@ -9,11 +9,10 @@ Scope honesty (read before editing):
   ``uvx --from n24q02m-mnemo==<beta>`` driven by ``mcp.ClientSession``; that is
   blocked until PyPI trusted publishing exists. This file does NOT claim D3
   is satisfied.
-- Transport: mnemo has no stdio mode since the de-host (``main()`` in
-  ``src/mnemo/server.py``: "there is no stdio spawn mode anymore"), so
-  the sessions below connect over streamable HTTP on loopback with the
-  default no-auth mode. The stale stdio fixtures in ``test_full_live.py`` /
-  ``test_live_protocol.py`` predate that switch.
+- Transport: the sessions below connect over streamable HTTP on loopback
+  (``python -m mnemo``, ``main()`` in ``src/mnemo/server.py``) with the
+  default no-auth mode. The stdio entry (``n24q02m-mnemo mcp``) is covered
+  by ``test_stdio_and_profile.py``.
 - The expected tool set is the authoritative set of ``@mcp.tool``
   registrations in ``src/mnemo/server.py`` (verified live 2026-10-02).
   There is NO ``help`` tool; ``TestMeta`` in ``test_live_protocol.py``

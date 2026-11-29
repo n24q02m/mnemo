@@ -89,7 +89,7 @@ mcp-name: io.github.n24q02m/mnemo
 - **STM-to-LTM consolidation** -- LLM summarization of related memories in a category
 - **Duplicate detection** -- Warns before adding semantically similar memories
 - **Zero config** -- Fastretrieval's built-in local registry resolves Qwen3 ONNX embedding + reranking, no API keys needed. Optional cloud calls go through per-task `[models.<task>]` provider cells (OpenAI-spec; OpenRouter pre-wired default)
-- **Local-first storage** -- one SQLite file (WAL) under `~/.n24q02m/mnemo/`; backup and cross-machine migration = `rclone` outside the server (no embedded sync). An existing `~/.mnemo/` from an older release is copied to `~/.n24q02m/mnemo/` once, on the first start that finds no `~/.n24q02m/mnemo/`; the old directory is left untouched
+- **Local-first storage** -- one SQLite file (WAL) under `~/.n24q02m/mnemo/`; backup and cross-machine migration = `rclone` outside the server (no embedded sync). An existing `~/.mnemo/` from an older release is copied once into the data root (`~/.n24q02m/mnemo/`, or `$N24Q02M_HOME/mnemo/`) by the first server start or CLI command that resolves the root and finds it missing; the old directory is left untouched. Under `docker compose` the `mnemo-migrate` step does this before the server starts (see [Upgrading a volume from before v2.25.0](#upgrading-a-volume-from-before-v2250))
 - **Encryption at rest (opt-in)** -- with `MNEMO_ENCRYPTION_KEY` set, memory text, tags, source and subject are stored AES-256-GCM encrypted; `n24q02m-mnemo encrypt` / `decrypt` convert an existing store (see [Encryption at rest](#encryption-at-rest))
 - **Plugin trinity** -- Ships `/recall-context` + `/memory-commit` skills and SessionStart + opt-in PostToolUse hooks (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
 - **Proactive memory** -- Tool descriptions and skills guide AI to save preferences, decisions, facts at the right moment
@@ -430,6 +430,23 @@ MNEMO_AUTH_TOKEN=<token> uv run n24q02m-mnemo token-hash              # 2. print
 
 For `auth = "multi"` (per-user namespaces) also mount `users.toml` — see the
 commented line in `docker-compose.http.yml`.
+
+#### Upgrading a volume from before v2.25.0
+
+Images before v2.25.0 kept their data in `/data/.mnemo` inside the volume. The
+current server reads `/data/.n24q02m/mnemo`, and copies `/data/.mnemo` there
+once, the first time it resolves that directory and finds it missing. The
+config bind mount would create that directory first (owned by root), so the
+copy would be skipped and the server could not write there. The compose file
+runs a one-shot `mnemo-migrate` service with only the volume mounted before
+`mnemo` starts; on a fresh or already-migrated volume it does nothing.
+
+If you run the image with plain `docker run`, do the same step once before
+the first start that adds the config mount:
+
+```bash
+docker run --rm -v mnemo-data:/data --entrypoint n24q02m-mnemo <image> config path
+```
 
 ### CLI consumer (no server needed)
 

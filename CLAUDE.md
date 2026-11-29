@@ -167,9 +167,9 @@ cell). Never mix vectors from different model identities --
 
 - SQLite (`~/.n24q02m/mnemo/memories.db`, WAL) la authority duy nhat. `auth = "multi"`
   tach per-namespace store `~/.n24q02m/mnemo/subs/<ns>/memories.db`.
-- Data root = hull `data_dir("mnemo")` (`N24Q02M_HOME` override). Lan dau, neu
-  root chua ton tai, `~/.mnemo/` cu duoc copy sang mot lan (ban cu giu nguyen).
-  Docker image dat `HOME=/data`, nen compose mount config vao `/data/.n24q02m/mnemo/`.
+- Data root = hull `data_dir("mnemo")` (`N24Q02M_HOME` override; profile o `profiles/<p>/`).
+  Lan dau server/CLI resolve root ma root chua co, `~/.mnemo/` cu duoc copy sang (giu ban cu).
+  Image dat `HOME=/data`; compose chay `mnemo-migrate` truoc, roi mount config vao `/data/.n24q02m/mnemo/`.
 - Backup / cross-machine migration = `rclone` BEN NGOAI server; khong co
   embedded sync. Cloudflare D1/Vectorize va GDrive/S3 passport sync da
   removed 2026-09 (history trong git; ARCHITECTURE.md chi giu phan compression).
