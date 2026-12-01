@@ -2,6 +2,28 @@
 
 <!-- version list -->
 
+## v2.27.0 (2026-12-01)
+
+### Bug Fixes
+
+- Pin stable n24q02m-hull 0.13.0 before W12 stable release
+  ([#1450](https://github.com/n24q02m/mnemo/pull/1450),
+  [`a8184ba`](https://github.com/n24q02m/mnemo/commit/a8184ba594e97991f66c7add52f5106c0e43dc80))
+
+- **deps**: Lock file maintenance ([#1448](https://github.com/n24q02m/mnemo/pull/1448),
+  [`df15df4`](https://github.com/n24q02m/mnemo/commit/df15df4c06e793a59bb952154a14290a78cd6c70))
+
+- **deps**: Update n24q02m/better-semantic-release action to v1.13.3
+  ([#1446](https://github.com/n24q02m/mnemo/pull/1446),
+  [`86dc83f`](https://github.com/n24q02m/mnemo/commit/86dc83f58267cd9d6a8116c58d9603fb96cc0594))
+
+### Features
+
+- Apply CICD-2026 Wave 5 hardening and pin better-semantic-release v1.15.0
+  ([#1449](https://github.com/n24q02m/mnemo/pull/1449),
+  [`6782162`](https://github.com/n24q02m/mnemo/commit/6782162f9dcd2a2c067e74a6ebbd41859d8f7278))
+
+
 ## v2.27.0-beta.3 (2026-11-29)
 
 ### Bug Fixes
