@@ -25,12 +25,11 @@ on:
         type: string
         default: ""
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # ============================================================================
@@ -42,13 +41,18 @@ jobs:
     name: Verify README registry metadata
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
+          disable-telemetry: true
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
@@ -91,12 +95,21 @@ jobs:
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
+          disable-telemetry: true
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
       - run: uv python install
 
-      - run: uv sync --locked --group dev
+      - name: Set up Socket Firewall
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall
+      - run: sfw uv sync --locked --group dev
       # The files apply.py copies in (scripts/repo-bootstrap/ with its vendored tomli,
       # scripts/main_integrity.py, scripts/merge_gate.py) are replaced on every apply
       # and follow the toolkit's style, not this repo's ruff config.
@@ -117,21 +130,21 @@ jobs:
       - name: Architecture boundary check (import-linter, opt-in)
         run: |
           if [ -f ".import-linter" ]; then
-            uv run --with import-linter lint-imports
+            sfw uv run --with import-linter lint-imports
           else
             echo "No .import-linter config, skipping..."
           fi
       - name: Dependency hygiene (deptry, opt-in)
         run: |
           if [ -f "pyproject.toml" ] && grep -q '^\[tool\.deptry[].]' pyproject.toml; then
-            uv run --with deptry deptry .
+            sfw uv run --with deptry deptry .
           else
             echo "No [tool.deptry] in pyproject.toml, skipping..."
           fi
       - name: Slots check (slotscheck, opt-in)
         run: |
           if [ -d "src/mnemo" ] || [ -d "mnemo" ]; then
-            uv run --with slotscheck slotscheck -m mnemo
+            sfw uv run --with slotscheck slotscheck -m mnemo
           else
             echo "No package dir, skipping..."
           fi
@@ -162,6 +175,7 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions: {}
     steps:
       - name: Check lint-and-test matrix result
         if: needs.lint-and-test.result != 'success'
@@ -178,15 +192,24 @@ jobs:
     name: Contract compatibility (opt-in)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
+          disable-telemetry: true
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
+      # npx downloads buf from npm, so it runs through Socket Firewall.
+      - name: Set up Socket Firewall
+        uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall
 
       - name: buf lint + breaking (proto, opt-in)
         run: |
@@ -198,14 +221,14 @@ jobs:
             echo "No buf.yaml, skipping..."
             exit 0
           fi
-          (cd "$DIR" && npx --yes --package @bufbuild/buf@1 -- buf lint --error-format=json)
-          (cd "$DIR" && npx --yes --package @bufbuild/buf@1 -- buf breaking --against ".git#branch=main")
+          (cd "$DIR" && sfw npx --yes --package @bufbuild/buf@1 -- buf lint --error-format=json)
+          (cd "$DIR" && sfw npx --yes --package @bufbuild/buf@1 -- buf breaking --against ".git#branch=main")
 
       # oasdiff không có trên PyPI (404) và npm chỉ còn placeholder 0.0.1-security
       # (đã probe 07/10) → tải binary release pin version từ repo chính thức.
       - name: oasdiff breaking (OpenAPI, opt-in)
         run: |
-          SPEC=$(ls contracts/openapi*.yaml contracts/openapi*.yml contracts/openapi*.json 2>/dev/null | head -1 || true)
+          SPEC=$(find contracts -maxdepth 1 -type f \( -name 'openapi*.yaml' -o -name 'openapi*.yml' -o -name 'openapi*.json' \) 2>/dev/null | sort | head -1 || true)
           if [ -z "$SPEC" ]; then
             echo "No OpenAPI spec in contracts/, skipping..."
             exit 0
@@ -263,8 +286,11 @@ jobs:
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
+          disable-telemetry: true
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -297,6 +323,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: scripts/main_integrity.py
           sparse-checkout-cone-mode: false
       - name: Verify the commit on the branch came from a merged pull request
@@ -330,6 +357,7 @@ jobs:
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
+          disable-telemetry: true
 
       - uses: amannn/action-semantic-pull-request@c5e23b7e584519ee15caa684cf60d056aa9f035f # v6.1.3
         env:
@@ -363,9 +391,35 @@ jobs:
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Verify CLAUDE.md and AGENTS.md mirror
         run: bash .pre-commit-hooks/sync-claude-agents.sh
+
+  osv-scan:
+    name: OSV Dependency Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+          disable-telemetry: true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan dependencies with OSV-Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --recursive
+            ./
 
   dependency-review:
     name: Dependency Review
@@ -374,7 +428,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write
 
     steps:
       - name: Harden Runner
@@ -385,9 +438,53 @@ jobs:
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Dependency Review
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: moderate
-          comment-summary-in-pr: always
+
+  scorecard:
+    name: OpenSSF Scorecard
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+          disable-telemetry: true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Keep publish_results: false inside two-file ci.yml because api.scorecard.dev
+      # rejects workflows carrying top-level env:, other id-token: write jobs (Codecov),
+      # or ARM runners; SARIF upload to Code Scanning + artifact preserve all checks.
+      - name: Run OpenSSF Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: false
+
+      - name: Upload Scorecard SARIF
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-sarif
+          path: results.sarif
+          retention-days: 5
+
+      - name: Upload Scorecard to Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: results.sarif
