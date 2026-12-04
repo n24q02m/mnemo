@@ -1695,7 +1695,7 @@ wheels = [
 
 [[package]]
 name = "pydocket"
-version = "0.32.1"
+version = "0.33.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "burner-redis" },
@@ -1711,10 +1711,11 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "uncalled-for" },
+    { name = "watchfiles" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/99/b7/cac1f1fc574330d001406e6b8d42c21782a3d6cd382f79b0b54da39f735d/pydocket-0.32.1.tar.gz", hash = "sha256:8dc27a45f6b3fd4a2833f1f16bcd0be67e32543a5b1fceb4a3c7bf4663f9bdcf", size = 355790, upload-time = "2026-11-23T19:54:02.487Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/ec/bb6fa11cf03593f432b98602be66995d6f560b45e76231cb4ca97cbd07a2/pydocket-0.33.0.tar.gz", hash = "sha256:c43bcfad52886398d057ea8e21d6b71ec797a62de1cff2413488532ca8973c7e", size = 367064, upload-time = "2026-11-27T15:17:36.081Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0f/47/74b9f312d110452daba12301d8186c252ba90609d452fdb0854b1799bab7/pydocket-0.32.1-py3-none-any.whl", hash = "sha256:db8492edd59692e263e22b27853c172cb0db98f271a887eba1728df37b1834ea", size = 163042, upload-time = "2026-11-23T19:54:01.205Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/c9/ff9bd4011c1188091d1b02ceb602a3640bd7c80d0054680e8013f0eed9cc/pydocket-0.33.0-py3-none-any.whl", hash = "sha256:8eb308bb504b942ec210507133970877a52546161cd5e2f3ffae1210e5083a98", size = 167721, upload-time = "2026-11-27T15:17:34.761Z" },
 ]
 
 [[package]]
