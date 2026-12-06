@@ -44,7 +44,7 @@ dependencies = [
     # ``hull_core.credentials``. 0.13 adds the SHA-256 digest manifest that
     # guards the bundled skills directory (`skills/skills.digest.json`).
     "n24q02m-hull>=0.13.0,<0.14",
-    "fastmcp[tasks]>=4.2.6,<5",
+    "fastmcp[tasks]>=4.2.7,<5",
     # Pin Pygments to fix ReDoS (CVE in <2.20.0)
     "Pygments>=2.21.0",
     "alembic>=1.20.1",
@@ -95,7 +95,7 @@ build-backend = "hatchling.build"
 # fastretrieval and n24q02m-hull are released by this stack and consumed
 # right after release, so they are exempt here and in renovate.json alike.
 exclude-newer = "7 days"
-exclude-newer-package = { fastretrieval = false, n24q02m-hull = false }
+exclude-newer-package = { fastretrieval = false, n24q02m-hull = false, fastmcp = false, fastmcp-slim = false, fastmcp-tasks = false }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mnemo", "src/mnemo_core", "src/mnemo_cli"]
