@@ -2,6 +2,37 @@
 
 <!-- version list -->
 
+## v2.27.1-beta.1 (2026-12-06)
+
+### Bug Fixes
+
+- Add deterministic db clock for evals and fail-closed multi-user guard
+  ([#1457](https://github.com/n24q02m/mnemo/pull/1457),
+  [`2202414`](https://github.com/n24q02m/mnemo/commit/2202414b76e5a14956dad4672a98e34949a0a7b7))
+
+- **deps**: Bump fastmcp to >=4.2.7 ([#1456](https://github.com/n24q02m/mnemo/pull/1456),
+  [`39fef8e`](https://github.com/n24q02m/mnemo/commit/39fef8e655f501d7a6e47606168aa8db1213f23c))
+
+- **deps**: Lock file maintenance ([#1455](https://github.com/n24q02m/mnemo/pull/1455),
+  [`c0637bd`](https://github.com/n24q02m/mnemo/commit/c0637bd709de091cdff32f8a23eaed4b4e3c6a80))
+
+- **deps**: Lock file maintenance ([#1454](https://github.com/n24q02m/mnemo/pull/1454),
+  [`e192375`](https://github.com/n24q02m/mnemo/commit/e192375f8f00d701df9419a4e43a0c9161a405a6))
+
+- **deps**: Update n24q02m-mnemo to >=2.24.0 ([#1447](https://github.com/n24q02m/mnemo/pull/1447),
+  [`4df7ddf`](https://github.com/n24q02m/mnemo/commit/4df7ddf55c0bbf02259adf1e75e8afc5461be3e2))
+
+- **deps**: Update n24q02m-mnemo to >=2.26.0 ([#1453](https://github.com/n24q02m/mnemo/pull/1453),
+  [`08608cf`](https://github.com/n24q02m/mnemo/commit/08608cf7982e8677c7c1ab5bb868a6d858578fee))
+
+- **deps**: Update patch dependencies ([#1452](https://github.com/n24q02m/mnemo/pull/1452),
+  [`86d339f`](https://github.com/n24q02m/mnemo/commit/86d339f74788b7481569d7c81efda1f85979d91d))
+
+- **deps**: Update python:3.13-slim-bookworm Docker digest to f0fa218
+  ([#1451](https://github.com/n24q02m/mnemo/pull/1451),
+  [`d4131de`](https://github.com/n24q02m/mnemo/commit/d4131deb88abd4d087ca7ebac86a7f7fcf62d52c))
+
+
 ## v2.27.0 (2026-12-01)
 
 ### Bug Fixes
