@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v2.28.0-beta.1 (2026-12-06)
+
+### Bug Fixes
+
+- **deps**: Lock file maintenance ([#1461](https://github.com/n24q02m/mnemo/pull/1461),
+  [`9eee449`](https://github.com/n24q02m/mnemo/commit/9eee44998878187779c404334bc6376fddc6c438))
+
+- **deps**: Update filelock to >=4.3.2,<5 ([#1459](https://github.com/n24q02m/mnemo/pull/1459),
+  [`9963334`](https://github.com/n24q02m/mnemo/commit/99633344092dabf1aca39dc9049dfc8f02980f2a))
+
+### Features
+
+- Bump n24q02m-hull to >=0.14.0,<0.15 ([#1458](https://github.com/n24q02m/mnemo/pull/1458),
+  [`f4e7671`](https://github.com/n24q02m/mnemo/commit/f4e7671a8686663821c2520d14b6302befc0bc5d))
+
+
 ## v2.27.1 (2026-12-06)
 
 
