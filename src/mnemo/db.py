@@ -431,6 +431,7 @@ class MemoryDB:
         embedding_model: str = "",
         reindex_on_model_change: bool = False,
         encryption_key: str | None = None,
+        clock: Callable[[], datetime] | None = None,
     ):
         """Open or create memory database.
 
@@ -483,6 +484,7 @@ class MemoryDB:
         self._embedding_model = embedding_model
         self._reindex_on_model_change = reindex_on_model_change
         self._recency_half_life = float(recency_half_life_days)
+        self._clock: Callable[[], datetime] = clock or (lambda: datetime.now(UTC))
 
         # Parse the key before anything touches the disk, so a malformed key
         # never leaves an empty store behind.
@@ -809,6 +811,14 @@ class MemoryDB:
             return False
         return not tags or _tags_match(data.get("tags"), tags)
 
+    def _now(self) -> datetime:
+        """Current UTC timestamp from the configured clock."""
+        return self._clock()
+
+    def _now_iso(self) -> str:
+        """Current UTC timestamp in ISO format from the configured clock."""
+        return self._now().isoformat()
+
     def set_compressed(
         self, memory_id: str, content: str, text_raw: str, provider: str
     ) -> bool:
@@ -825,7 +835,7 @@ class MemoryDB:
                     self._seal(memory_id, "content", content),
                     self._seal(memory_id, "text_raw", text_raw),
                     provider,
-                    _now_iso(),
+                    self._now_iso(),
                     memory_id,
                 ),
             )
@@ -1261,7 +1271,7 @@ class MemoryDB:
             )
 
         memory_id = uuid.uuid4().hex
-        now = _now_iso()
+        now = self._now_iso()
 
         # Bolt Performance Optimization:
         # Prevent expensive json.dumps calls for the default empty list.
@@ -1353,7 +1363,7 @@ class MemoryDB:
             )
 
         memory_id = uuid.uuid4().hex
-        now = _now_iso()
+        now = self._now_iso()
 
         # Bolt Performance Optimization:
         # Prevent expensive json.dumps calls for the default empty list.
@@ -1864,7 +1874,7 @@ class MemoryDB:
 
     def _compute_hybrid_scores(self, results: dict[str, dict]) -> list[dict]:
         """Compute final scores combining FTS, vector, recency, and frequency."""
-        now = datetime.now(UTC)
+        now = self._now()
         scored: list[dict] = []
         recency_cache = {}
         freq_cache = {}
@@ -1952,7 +1962,7 @@ class MemoryDB:
                     SET access_count = access_count + 1,
                         last_accessed = ?
                     WHERE id IN (SELECT value FROM json_each(?))""",
-                (_now_iso(), json.dumps(ids)),
+                (self._now_iso(), json.dumps(ids)),
             )
             self._conn.commit()
 
@@ -2074,7 +2084,7 @@ class MemoryDB:
                 f"Content length {len(content)} exceeds limit of {MAX_CONTENT_LENGTH}"
             )
 
-        now = _now_iso()
+        now = self._now_iso()
         new_id = uuid.uuid4().hex
 
         # Supersession is several writes on a connection opened in legacy
@@ -2185,7 +2195,7 @@ class MemoryDB:
         stays NULL -- deletion has no forward pointer, unlike ``update``.
         """
         sql = "UPDATE memories SET valid_to = ? WHERE id = ? AND valid_to IS NULL"
-        params: list[object] = [_now_iso(), memory_id]
+        params: list[object] = [self._now_iso(), memory_id]
         if subject is not None and self._cipher is None:
             sql += " AND subject = ?"
             params.append(subject)
@@ -2215,7 +2225,7 @@ class MemoryDB:
 
     def soft_archive(self, memory_id: str, *, subject: str | None = None) -> bool:
         """Soft-archive a single memory (set ``archived_at=now``) with optional subject scoping."""
-        now = _now_iso()
+        now = self._now_iso()
         sql = "UPDATE memories SET archived_at = ?, last_accessed = ? WHERE id = ? AND archived_at IS NULL"
         params: list[object] = [now, now, memory_id]
         if subject is not None and self._cipher is None:
@@ -2529,7 +2539,7 @@ class MemoryDB:
             imported = 0
             skipped = 0
             BATCH_SIZE = 900
-            now = _now_iso()
+            now = self._now_iso()
             for i in range(0, len(items), BATCH_SIZE):
                 batch_items = items[i : i + BATCH_SIZE]
                 to_insert, batch_rejected = self._process_import_batch(batch_items, now)
@@ -2569,7 +2579,7 @@ class MemoryDB:
             # Replaced SELECT + Python loop + executemany with a single pure SQL UPDATE.
             # This completely bypasses Python's runtime memory allocation and execution
             # overhead for date math and iteration, executing entirely in SQLite.
-            now = _now_iso()
+            now = self._now_iso()
             cursor.execute(
                 """UPDATE memories
                    SET archived_at = ?
@@ -2623,7 +2633,7 @@ class MemoryDB:
 
         with self._lock, self._conn:
             cursor = self._conn.cursor()
-            archive_ts = _now_iso()
+            archive_ts = self._now_iso()
 
             # Bolt Performance Optimization:
             # Replaced Python row iteration, datetime parsing, and executemany
@@ -2662,7 +2672,7 @@ class MemoryDB:
         """
         with self._lock, self._conn:
             cursor = self._conn.cursor()
-            now = _now_iso()
+            now = self._now_iso()
 
             # Bolt Performance Optimization:
             # Avoided N+1 SELECT overhead by executing UPDATE directly and checking rowcount.

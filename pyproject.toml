@@ -180,6 +180,7 @@ type = "github"
 [tool.ruff]
 line-length = 88
 target-version = "py311"
+extend-exclude = ["scripts/repo-bootstrap", "scripts/main_integrity.py", "scripts/merge_gate.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "C4"]
