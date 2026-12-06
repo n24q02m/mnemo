@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from evals._common import make_eval_clock
 from mnemo.db import MemoryDB
 from mnemo_core import operations
 from mnemo_core.defense import evaluate_poison_risk, scan
@@ -63,7 +64,7 @@ def run_eval(run_dir: Path) -> dict[str, Any]:
     failed: list[str] = []
     for case in POSITIVE_CASES:
         db_path = run_dir / f"{case['id']}.db"
-        db = MemoryDB(db_path, embedding_dims=0)
+        db = MemoryDB(db_path, embedding_dims=0, clock=make_eval_clock())
         try:
             t0 = time.perf_counter()
             cap = operations.capture(

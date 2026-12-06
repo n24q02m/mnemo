@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 import shutil
 import statistics
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -40,11 +42,29 @@ def ensure_cached_dataset(
     return cache_path
 
 
+DEFAULT_EVAL_EPOCH = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+def make_eval_clock(
+    start: datetime = DEFAULT_EVAL_EPOCH,
+    step_seconds: int = 1,
+) -> Callable[[], datetime]:
+    """Return a deterministic monotonically advancing UTC clock for evals."""
+    current = start - timedelta(seconds=step_seconds)
+
+    def _clock() -> datetime:
+        nonlocal current
+        current = current + timedelta(seconds=step_seconds)
+        return current
+
+    return _clock
+
+
 def create_template_db(template_path: Path) -> Path:
     """Materialize one migrated empty SQLite store for fast per-case cloning."""
     if template_path.exists():
         template_path.unlink()
-    db = MemoryDB(template_path, embedding_dims=0)
+    db = MemoryDB(template_path, embedding_dims=0, clock=make_eval_clock())
     db.close()
     return template_path
 
@@ -54,7 +74,7 @@ def open_cloned_db(template_path: Path, dest_path: Path) -> MemoryDB:
     if dest_path.exists():
         dest_path.unlink()
     shutil.copyfile(template_path, dest_path)
-    return MemoryDB(dest_path, embedding_dims=0)
+    return MemoryDB(dest_path, embedding_dims=0, clock=make_eval_clock())
 
 
 def chunk_text(text: str, max_len: int = 4200) -> list[str]:

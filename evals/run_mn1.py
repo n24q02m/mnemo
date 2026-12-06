@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from evals._common import make_eval_clock
 from mnemo.db import MemoryDB
 from mnemo_core import operations
 
@@ -89,7 +90,9 @@ def run_eval(run_dir: Path, corpus_path: Path = CORPUS_PATH) -> dict[str, Any]:
     leaked_probes = 0
     leak_probes = 0
     for case in corpus["cases"]:
-        db = MemoryDB(run_dir / f"{case['id']}.db", embedding_dims=0)
+        db = MemoryDB(
+            run_dir / f"{case['id']}.db", embedding_dims=0, clock=make_eval_clock()
+        )
         try:
             ids: dict[str, str] = {}
             for step in case["setup"]:

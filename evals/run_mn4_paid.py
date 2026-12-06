@@ -26,6 +26,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from evals._common import make_eval_clock
 from mnemo.db import MemoryDB
 from mnemo.providers import BoundedReflectProvider
 from mnemo_core import operations
@@ -83,7 +84,9 @@ def run_eval() -> dict:
 
     for case in corpus["cases"]:
         with tempfile.TemporaryDirectory() as tmp:
-            db = MemoryDB(Path(tmp) / "db.sqlite", embedding_dims=0)
+            db = MemoryDB(
+                Path(tmp) / "db.sqlite", embedding_dims=0, clock=make_eval_clock()
+            )
             try:
                 for step in case.get("setup", []):
                     if step["op"] == "capture":

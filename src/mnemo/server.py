@@ -1041,7 +1041,7 @@ async def _handle_stats(ctx: Context | None) -> dict[str, typing.Any]:
 
 def _multi_user_caller() -> bool:
     """True when the caller is one user of a multi-user (``auth = "multi"``) server."""
-    return current_user().mode == "multi"
+    return current_user().mode == "multi" or _served_auth_mode == "multi"
 
 
 async def _stats_for(
@@ -2328,6 +2328,8 @@ def recall_context(topic: str) -> str:
 
 # --- Entrypoint ---
 
+_served_auth_mode: str | None = None
+
 
 def build_http_app(settings=None):
     """Build the authenticated HTTP MCP app (Starlette), no port bind.
@@ -2348,6 +2350,9 @@ def build_http_app(settings=None):
 
     inner = mcp.http_app(path="/mcp", transport="streamable-http")
     authenticator = build_authenticator(settings)
+    hs = settings if settings is not None else hull_settings()
+    global _served_auth_mode
+    _served_auth_mode = hs.server.auth
 
     app = HullAuthMiddleware(inner, authenticator)
     return Starlette(
@@ -2410,6 +2415,8 @@ def run_server_blocking(
 
 def run_stdio() -> None:
     """Run mnemo as an MCP stdio server (stdin/stdout JSON-RPC, logs on stderr)."""
+    global _served_auth_mode
+    _served_auth_mode = "stdio"
     logger.remove()
     logger.add(
         sys.stderr,
