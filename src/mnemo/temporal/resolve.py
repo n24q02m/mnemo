@@ -21,6 +21,7 @@ deterministic.
 
 from __future__ import annotations
 
+import math
 import os
 import struct
 import uuid
@@ -29,9 +30,24 @@ from datetime import UTC, datetime
 from loguru import logger
 
 _DEFAULT_THRESHOLD: float = 0.85
+# Reject all-zero / sub-1e-12-norm embeddings so broken backends cannot corrupt
+# cosine KNN lookups with bogus unit-distance rows.
+_MIN_EMBEDDING_NORM_SQ: float = 1e-24
 # Fallback when EMBEDDING_DIMS is unset (0). Kept as a module constant so the
 # serializer has a default; the active value is resolved via _resolve_dims().
 _DEFAULT_EMBEDDING_DIMS: int = 768
+
+
+def _is_valid_embedding(vec: list[float] | None) -> bool:
+    """Return True when ``vec`` is non-empty, finite, and has non-zero norm."""
+    if not vec:
+        return False
+    norm_sq = 0.0
+    for x in vec:
+        if not math.isfinite(x):
+            return False
+        norm_sq += x * x
+    return norm_sq > _MIN_EMBEDDING_NORM_SQ
 
 
 def _resolve_dims() -> int:
@@ -52,15 +68,22 @@ def _resolve_dims() -> int:
 
 def _resolve_threshold() -> float:
     raw = os.environ.get("TEMPORAL_ENTITY_RESOLUTION_THRESHOLD", "")
-    if not raw.strip():
-        return _DEFAULT_THRESHOLD
+    if raw.strip():
+        try:
+            value = float(raw)
+        except ValueError:
+            logger.warning(
+                f"temporal.resolve: TEMPORAL_ENTITY_RESOLUTION_THRESHOLD={raw!r} "
+                f"is not a float; using {_DEFAULT_THRESHOLD}"
+            )
+            return _DEFAULT_THRESHOLD
+        return max(0.0, min(1.0, value))
+
     try:
-        value = float(raw)
-    except ValueError:
-        logger.warning(
-            f"temporal.resolve: TEMPORAL_ENTITY_RESOLUTION_THRESHOLD={raw!r} "
-            f"is not a float; using {_DEFAULT_THRESHOLD}"
-        )
+        from mnemo.config import settings
+
+        value = float(settings.temporal_entity_resolution_threshold)
+    except Exception:
         return _DEFAULT_THRESHOLD
     return max(0.0, min(1.0, value))
 
@@ -115,7 +138,15 @@ def find_similar_entity(
         return row[0] if not hasattr(row, "keys") else row["id"]
 
     # Stage 2: embedding KNN.
-    if embedding is None or not _vec_table_exists(conn):
+    if embedding is None:
+        return None
+    if not _is_valid_embedding(embedding):
+        logger.warning(
+            "temporal.resolve: ignoring degenerate (zero/non-finite/empty) "
+            "embedding during entity lookup"
+        )
+        return None
+    if not _vec_table_exists(conn):
         return None
 
     try:  # pragma: no cover - requires sqlite-vec; macOS sqlite3 lacks loadable ext
@@ -177,7 +208,14 @@ def insert_entity_with_embedding(
     actual_id = actual[0] if actual and not hasattr(actual, "keys") else actual["id"]
 
     # Parallel embedding row when vec table is present.
-    if embedding is not None and _vec_table_exists(conn):  # pragma: no cover - vec ext
+    if embedding is not None and not _is_valid_embedding(embedding):
+        logger.warning(
+            "temporal.resolve: skipping degenerate (zero/non-finite/empty) "
+            "embedding insert into memory_entities_vec"
+        )
+    elif embedding is not None and _vec_table_exists(
+        conn
+    ):  # pragma: no cover - vec ext
         try:
             ent_rowid = conn.execute(
                 "SELECT rowid FROM memory_entities WHERE id = ?",
