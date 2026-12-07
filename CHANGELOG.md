@@ -2,6 +2,18 @@
 
 <!-- version list -->
 
+## v2.28.1-beta.1 (2026-12-07)
+
+### Bug Fixes
+
+- Guard temporal entity resolution against degenerate embeddings and align threshold settings
+  ([#1462](https://github.com/n24q02m/mnemo/pull/1462),
+  [`23c2c0d`](https://github.com/n24q02m/mnemo/commit/23c2c0d9d3b45ffc6f0c5002f74df929da2ca532))
+
+- Lazy-load mnemo.main in package __init__ ([#1463](https://github.com/n24q02m/mnemo/pull/1463),
+  [`d5f92d7`](https://github.com/n24q02m/mnemo/commit/d5f92d740768e83104f6b8c67c293b0ad254a99b))
+
+
 ## v2.28.0 (2026-12-06)
 
 
