@@ -36,7 +36,7 @@ dependencies = [
     # Cross-process lock around store setup (schema + Alembic migrations)
     "filelock>=4.3.2,<5",
     # Local ONNX embedding (auto-fallback when no cloud API)
-    "fastretrieval>=1.17.0,<2",
+    "fastretrieval>=1.18.0,<2",
     # Shared stack core (de-host 2026-09): token auth 3-mode, per-task model cells,
     # provider key pools + account registry (0.5), limiter, lifecycle lock,
     # OpenAI-spec provider client. PyPI dist `n24q02m-hull` (import package
