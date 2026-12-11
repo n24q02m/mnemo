@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v2.28.2-beta.1 (2026-12-11)
+
+### Bug Fixes
+
+- **deps**: Lock file maintenance ([#1466](https://github.com/n24q02m/mnemo/pull/1466),
+  [`2050d67`](https://github.com/n24q02m/mnemo/commit/2050d67f37aa133e2f0e85c05cad72a2b438bcdd))
+
+- **deps**: Update minor dependencies ([#1465](https://github.com/n24q02m/mnemo/pull/1465),
+  [`718c808`](https://github.com/n24q02m/mnemo/commit/718c808d64fab2ecd80b42ad08151885f0f66a12))
+
+- **deps**: Update patch dependencies ([#1464](https://github.com/n24q02m/mnemo/pull/1464),
+  [`a29d877`](https://github.com/n24q02m/mnemo/commit/a29d87726fb7e15df6f71ca17d179c9e7a33d888))
+
+
 ## v2.28.1 (2026-12-07)
 
 
