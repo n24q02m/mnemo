@@ -43,7 +43,7 @@ dependencies = [
     # `hull_core`). Beta floor: 0.5.0b1 is the first release that ships
     # ``hull_core.credentials``. 0.13 adds the SHA-256 digest manifest that
     # guards the bundled skills directory (`skills/skills.digest.json`).
-    "n24q02m-hull>=0.14.0,<0.15",
+    "n24q02m-hull>=0.15.0,<0.16",
     "fastmcp[tasks]>=4.2.7,<5",
     # Pin Pygments to fix ReDoS (CVE in <2.20.0)
     "Pygments>=2.21.0",
@@ -51,7 +51,7 @@ dependencies = [
     # Phase 2: token counting for LLM compression pipeline
     "tiktoken>=0.14.0",
     # idna floor patches CVE-2026-45409 (reached transitively via httpx chains).
-    "idna>=3.20",
+    "idna>=3.21",
     # At-rest encryption: AES-256-GCM and the Argon2id KDF (added in 44.0).
     "cryptography>=50.0.2",
 ]

@@ -918,11 +918,11 @@ wheels = [
 
 [[package]]
 name = "idna"
-version = "3.20"
+version = "3.21"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3abb2c0813953f7aec26d33b7a8960ed760e65ff29fa/idna-3.20.tar.gz", hash = "sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44", size = 216463, upload-time = "2026-09-17T14:11:04.752Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/f2/49de8a3ad60ecb57466235a74f9446cf644604ae187b9d8bde736ba95a62/idna-3.21.tar.gz", hash = "sha256:13c8b14853c5c336eaab526f3390817e9c8fcd8fa175abdd1a7480a5c94f99cb", size = 225738, upload-time = "2026-12-04T01:41:56.416Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl", hash = "sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c", size = 69583, upload-time = "2026-09-17T14:11:03.168Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl", hash = "sha256:387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7", size = 69750, upload-time = "2026-12-04T01:41:55.252Z" },
 ]
 
 [[package]]
@@ -1182,7 +1182,7 @@ wheels = [
 
 [[package]]
 name = "n24q02m-hull"
-version = "0.14.0"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -1194,9 +1194,9 @@ dependencies = [
     { name = "starlette" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0c/51/4062ef7dbc5dfe3d0fc949621712dc52f13c9aa3f92ccffb185bf87a237a/n24q02m_hull-0.14.0.tar.gz", hash = "sha256:54d7f186c6ce7960adb1570410ab8f41e99e66fe9c5d14ccf4fba6c53451868d", size = 1092097, upload-time = "2026-12-06T15:29:34.954Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/28/ff42153ccbb3f8038903aa41a67743efdea4ec274022c5db743157d527ca/n24q02m_hull-0.15.0.tar.gz", hash = "sha256:711324511cf8c2da7c7a68d47671c45788316c50f7b9255c0c1506911e2f2b98", size = 1092049, upload-time = "2026-12-07T11:09:42.121Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/89/13/44ec09689beba52e09f46c5b7f1d25bca6c3749f5f0c1394bc2e4b38154e/n24q02m_hull-0.14.0-py3-none-any.whl", hash = "sha256:fc1f10d14ade34dbaa73cdb58ac3ce5a3e6fce2c792485ce27e407971fd40ff3", size = 256095, upload-time = "2026-12-06T15:29:33.343Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/1f/cdc354a407d2af673732d63aa9a87ae1efba42f4bf80f238997e27a1cc27/n24q02m_hull-0.15.0-py3-none-any.whl", hash = "sha256:1d4d4ad638e7d33e4a692660f16c54308542031443478e04e9e91b697fcdb288", size = 256094, upload-time = "2026-12-07T11:09:40.737Z" },
 ]
 
 [[package]]
@@ -1245,10 +1245,10 @@ requires-dist = [
     { name = "fastretrieval", specifier = ">=1.18.0,<2" },
     { name = "filelock", specifier = ">=4.3.2,<5" },
     { name = "httpx" },
-    { name = "idna", specifier = ">=3.20" },
+    { name = "idna", specifier = ">=3.21" },
     { name = "loguru" },
     { name = "mcp", extras = ["cli"], specifier = ">=2.3.0,<3" },
-    { name = "n24q02m-hull", specifier = ">=0.14.0,<0.15" },
+    { name = "n24q02m-hull", specifier = ">=0.15.0,<0.16" },
     { name = "pydantic" },
     { name = "pydantic-settings", specifier = ">=2.14.2,<2.15" },
     { name = "pygments", specifier = ">=2.21.0" },
