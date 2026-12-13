@@ -1201,7 +1201,7 @@ wheels = [
 
 [[package]]
 name = "n24q02m-mnemo"
-version = "2.29.0b1"
+version = "2.29.0"
 source = { editable = "." }
 dependencies = [
     { name = "alembic" },
