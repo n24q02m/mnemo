@@ -163,3 +163,64 @@ class TestConfigSubcommands:
         with patch.object(sys, "argv", ["n24q02m-mnemo", "config", "path"]):
             assert cli.main() == 0
         assert capsys.readouterr().out.strip() == str(path)
+
+
+class TestStatusAndDoctorSubcommands:
+    def test_status_json_and_human_on_both_entrypoints(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        import json
+
+        from mnemo import cli
+        from mnemo_cli.__main__ import main as core_cli_main
+
+        cfg_path = tmp_path / "config.toml"
+        db_path = tmp_path / "memories.db"
+        monkeypatch.setattr("mnemo.runtime.mnemo_config_path", lambda: cfg_path)
+        monkeypatch.setenv("DB_PATH", str(db_path))
+
+        with patch.object(sys, "argv", ["n24q02m-mnemo", "status", "--json"]):
+            assert cli.main() == 0
+        data = json.loads(capsys.readouterr().out)
+        assert data["tool"] == "mnemo"
+        assert data["config_exists"] is False
+        assert data["db_exists"] is False
+
+        cfg_path.write_text('[server]\nhost = "127.0.0.1"\n', encoding="utf-8")
+        db_path.write_bytes(b"SQLite format 3\x00" + b"\x00" * 16)
+        assert core_cli_main(["status"]) == 0
+        out = capsys.readouterr().out
+        assert "present" in out
+        assert "bytes" in out
+
+    def test_doctor_warn_ok_and_fail_paths(self, tmp_path, monkeypatch, capsys):
+        import json
+        import sqlite3
+
+        from mnemo import cli
+        from mnemo_cli.__main__ import main as core_cli_main
+
+        cfg_path = tmp_path / "config.toml"
+        db_path = tmp_path / "memories.db"
+        monkeypatch.setattr("mnemo.runtime.mnemo_config_path", lambda: cfg_path)
+        monkeypatch.setenv("DB_PATH", str(db_path))
+
+        with patch.object(sys, "argv", ["n24q02m-mnemo", "doctor", "--json"]):
+            assert cli.main() == 0
+        warn_data = json.loads(capsys.readouterr().out)
+        assert warn_data["tool"] == "mnemo"
+        assert warn_data["status"] == "warn"
+
+        cfg_path.write_text('[server]\nhost = "127.0.0.1"\n', encoding="utf-8")
+        conn = sqlite3.connect(str(db_path))
+        conn.execute("CREATE TABLE probe (id INTEGER)")
+        conn.close()
+        assert core_cli_main(["doctor"]) == 0
+        assert "doctor:" in capsys.readouterr().out
+
+        cfg_path.write_text("broken = [toml", encoding="utf-8")
+        db_path.write_text("not sqlite", encoding="utf-8")
+        with patch.object(sys, "argv", ["n24q02m-mnemo", "doctor", "--json"]):
+            assert cli.main() == 1
+        fail_data = json.loads(capsys.readouterr().out)
+        assert fail_data["status"] == "fail"

@@ -235,6 +235,139 @@ def _version() -> str:
     return __version__
 
 
+def _handle_status(args: argparse.Namespace) -> int:
+    import json
+
+    from mnemo.config import Settings
+    from mnemo.runtime import mnemo_config_path
+
+    cfg_path = mnemo_config_path()
+    db_path = Path(Settings().get_db_path())
+    db_exists = db_path.is_file()
+    payload = {
+        "tool": "mnemo",
+        "version": _version(),
+        "config_path": str(cfg_path),
+        "config_exists": cfg_path.is_file(),
+        "db_path": str(db_path),
+        "db_exists": db_exists,
+        "db_size_bytes": db_path.stat().st_size if db_exists else 0,
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(payload, indent=2))
+    else:
+        cfg_state = "present" if payload["config_exists"] else "not initialized"
+        db_state = (
+            f"{payload['db_size_bytes']} bytes" if db_exists else "not initialized"
+        )
+        print(f"mnemo {payload['version']}")
+        print(f"config: {cfg_path} ({cfg_state})")
+        print(f"db: {db_path} ({db_state})")
+    return 0
+
+
+def _handle_doctor(args: argparse.Namespace) -> int:
+    import importlib.util
+    import json
+    import sqlite3
+    import tomllib
+
+    from mnemo.config import Settings
+    from mnemo.runtime import mnemo_config_path
+
+    checks: list[dict[str, str]] = []
+    py_ver = (
+        f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+    )
+    checks.append(
+        {
+            "name": "python",
+            "status": "ok" if sys.version_info >= (3, 11) else "fail",
+            "detail": f"Python {py_ver}",
+        }
+    )
+    try:
+        conn = sqlite3.connect(":memory:")
+        try:
+            conn.execute("CREATE VIRTUAL TABLE _fts_probe USING fts5(content)")
+        finally:
+            conn.close()
+        checks.append(
+            {
+                "name": "sqlite_fts5",
+                "status": "ok",
+                "detail": f"SQLite {sqlite3.sqlite_version} with FTS5",
+            }
+        )
+    except sqlite3.Error as exc:
+        checks.append({"name": "sqlite_fts5", "status": "fail", "detail": str(exc)})
+
+    vec_available = importlib.util.find_spec("sqlite_vec") is not None
+    checks.append(
+        {
+            "name": "sqlite_vec",
+            "status": "ok" if vec_available else "warn",
+            "detail": "available" if vec_available else "sqlite-vec not installed",
+        }
+    )
+
+    cfg_path = mnemo_config_path()
+    if cfg_path.is_file():
+        try:
+            tomllib.loads(cfg_path.read_text(encoding="utf-8"))
+            checks.append({"name": "config", "status": "ok", "detail": str(cfg_path)})
+        except (OSError, tomllib.TOMLDecodeError) as exc:
+            checks.append(
+                {"name": "config", "status": "fail", "detail": f"{cfg_path}: {exc}"}
+            )
+    else:
+        checks.append(
+            {
+                "name": "config",
+                "status": "warn",
+                "detail": f"{cfg_path} not initialized (run `n24q02m-mnemo config init`)",
+            }
+        )
+
+    db_path = Path(Settings().get_db_path())
+    if db_path.is_file():
+        try:
+            db_conn = sqlite3.connect(str(db_path))
+            try:
+                db_conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchall()
+            finally:
+                db_conn.close()
+            checks.append({"name": "store_db", "status": "ok", "detail": str(db_path)})
+        except sqlite3.Error as exc:
+            checks.append(
+                {"name": "store_db", "status": "fail", "detail": f"{db_path}: {exc}"}
+            )
+    else:
+        checks.append(
+            {
+                "name": "store_db",
+                "status": "warn",
+                "detail": f"{db_path} not created yet (initializes on first use)",
+            }
+        )
+
+    statuses = {c["status"] for c in checks}
+    overall = "fail" if "fail" in statuses else ("warn" if "warn" in statuses else "ok")
+    payload = {
+        "tool": "mnemo",
+        "version": _version(),
+        "status": overall,
+        "checks": checks,
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(payload, indent=2))
+    else:
+        print(f"mnemo {payload['version']} doctor: {overall}")
+        for chk in checks:
+            print(f"[{chk['status'].upper()}] {chk['name']}: {chk['detail']}")
+    return 1 if overall == "fail" else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     profile_parent = argparse.ArgumentParser(add_help=False)
     profile_parent.add_argument(
@@ -355,6 +488,22 @@ def build_parser() -> argparse.ArgumentParser:
         from mnemo_cli.__main__ import main as core_main
 
         return core_main(getattr(core_args, "_raw_argv", None))
+
+    for sub_name, help_msg, handler in (
+        ("status", "Show mnemo config and database readiness status", _handle_status),
+        (
+            "doctor",
+            "Run local diagnostics on Python, SQLite/FTS5, config, and store",
+            _handle_doctor,
+        ),
+    ):
+        p_diag = sub.add_parser(sub_name, parents=[profile_parent], help=help_msg)
+        p_diag.add_argument(
+            "--json",
+            action="store_true",
+            help="Emit machine-readable JSON output",
+        )
+        p_diag.set_defaults(func=handler)
 
     for name, help_text in (
         ("capture", "Store one memory via domain core"),
