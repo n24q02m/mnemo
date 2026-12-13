@@ -152,6 +152,16 @@ def _build_parser() -> argparse.ArgumentParser:
     p_graph.add_argument("entity_query")
     p_graph.add_argument("--limit", type=int, default=50)
 
+    for sub_name, help_msg in (
+        ("status", "Show mnemo config and database readiness status"),
+        ("doctor", "Run local diagnostics on Python, SQLite/FTS5, config, and store"),
+    ):
+        p_diag = sub.add_parser(sub_name, help=help_msg)
+        p_diag.add_argument("--profile", default=None, help="Named profile")
+        p_diag.add_argument(
+            "--json", action="store_true", help="Emit machine-readable JSON output"
+        )
+
     return parser
 
 
@@ -167,6 +177,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         os.environ["MNEMO_PROFILE"] = args.profile
         reset_settings_cache()
         reset_credential_cache()
+    if args.command == "status":
+        from mnemo.cli import _handle_status
+
+        return _handle_status(args)
+    if args.command == "doctor":
+        from mnemo.cli import _handle_doctor
+
+        return _handle_doctor(args)
     if args.db:
         db_path = Path(args.db)
     else:
