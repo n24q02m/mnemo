@@ -11,7 +11,6 @@ mcp-name: io.github.n24q02m/mnemo
 [![codecov](https://codecov.io/gh/n24q02m/mnemo/graph/badge.svg?token=GELGVQNMUZ)](https://codecov.io/gh/n24q02m/mnemo)
 [![PyPI](https://img.shields.io/pypi/v/n24q02m-mnemo?logo=pypi&logoColor=white)](https://pypi.org/project/n24q02m-mnemo/)
 [![License: Apache-2.0](https://img.shields.io/github/license/n24q02m/mnemo)](LICENSE)
-[![SafeSkill 91/100](https://img.shields.io/badge/SafeSkill-91%2F100_Verified%20Safe-brightgreen)](https://safeskill.dev/scan/n24q02m-mnemo-mcp)
 
 <!-- Badge Row 2: Tech -->
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](#)
@@ -61,9 +60,11 @@ mcp-name: io.github.n24q02m/mnemo
 - [Trust Model](#trust-model)
 - [License](#license)
 
-<a href="https://glama.ai/mcp/servers/n24q02m/mnemo-mcp">
-  <img width="380" height="200" src="https://glama.ai/mcp/servers/n24q02m/mnemo-mcp/badge" alt="Mnemo MCP server" />
+<a href="https://glama.ai/mcp/servers/n24q02m/mnemo">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/n24q02m/mnemo/badge" alt="Mnemo MCP server" />
 </a>
+
+![mnemo CLI demo](assets/demo.gif)
 
 ## Roadmap (current = Phase 3 / v2.x)
 
@@ -162,11 +163,10 @@ or the client's equivalent).
 >
 > **Related plugins from the same author**:
 > - [wet](https://github.com/n24q02m/wet) -- Web search + content extraction
-> - [imagine-mcp](https://github.com/n24q02m/imagine-mcp) -- Image/video understanding + generation
-> - [better-notion-mcp](https://github.com/n24q02m/better-notion-mcp) -- Notion API
-> - [better-email-mcp](https://github.com/n24q02m/better-email-mcp) -- Email management
-> - [better-telegram-mcp](https://github.com/n24q02m/better-telegram-mcp) -- Telegram
-> - [better-godot-mcp](https://github.com/n24q02m/better-godot-mcp) -- Godot Engine
+> - [notion](https://github.com/n24q02m/notion) -- Notion API
+> - [email](https://github.com/n24q02m/email) -- Email management
+> - [telegram](https://github.com/n24q02m/telegram) -- Telegram
+> - [workspace](https://github.com/n24q02m/workspace) -- Google Workspace
 > - [crg](https://github.com/n24q02m/crg) -- Code review knowledge graph
 >
 > All plugins share the same architecture -- install once, learn pattern transfers.
