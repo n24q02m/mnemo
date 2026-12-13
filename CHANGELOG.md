@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.29.0-beta.1 (2026-12-13)
+
+### Features
+
+- Add top-level status and doctor CLI parity subcommands
+  ([#1467](https://github.com/n24q02m/mnemo/pull/1467),
+  [`19bce33`](https://github.com/n24q02m/mnemo/commit/19bce331b1b1c7afd46f055d60b32cdc84d4a565))
+
+- Embed demo gif, update Glama badge, and clean README links
+  ([#1468](https://github.com/n24q02m/mnemo/pull/1468),
+  [`f88c86c`](https://github.com/n24q02m/mnemo/commit/f88c86c5953b80a5acbc6d3ab61d574eb1f99aa5))
+
+
 ## v2.28.2 (2026-12-11)
 
 
