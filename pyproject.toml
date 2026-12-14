@@ -34,16 +34,16 @@ dependencies = [
     # SQLite vector search
     "sqlite-vec",
     # Cross-process lock around store setup (schema + Alembic migrations)
-    "filelock>=4.3.2,<5",
+    "filelock>=4.3.3,<5",
     # Local ONNX embedding (auto-fallback when no cloud API)
-    "fastretrieval>=1.18.0,<2",
+    "fastretrieval>=1.18.3,<2",
     # Shared stack core (de-host 2026-09): token auth 3-mode, per-task model cells,
     # provider key pools + account registry (0.5), limiter, lifecycle lock,
     # OpenAI-spec provider client. PyPI dist `n24q02m-hull` (import package
     # `hull_core`). Beta floor: 0.5.0b1 is the first release that ships
     # ``hull_core.credentials``. 0.13 adds the SHA-256 digest manifest that
     # guards the bundled skills directory (`skills/skills.digest.json`).
-    "n24q02m-hull>=0.15.0,<0.16",
+    "n24q02m-hull>=0.15.2,<0.16",
     "fastmcp[tasks]>=4.2.7,<5",
     # Pin Pygments to fix ReDoS (CVE in <2.20.0)
     "Pygments>=2.21.0",
@@ -53,7 +53,7 @@ dependencies = [
     # idna floor patches CVE-2026-45409 (reached transitively via httpx chains).
     "idna>=3.21",
     # At-rest encryption: AES-256-GCM and the Argon2id KDF (added in 44.0).
-    "cryptography>=50.0.2",
+    "cryptography>=51.0.1",
 ]
 
 [dependency-groups]
@@ -66,7 +66,7 @@ dev = [
     "pre-commit",
     "pytest-cov>=7.1.0",
     "pytest-xdist>=3.8.0",
-    "syrupy>=7.0.3",
+    "syrupy>=7.0.4",
     "bandit>=1.9.4",
     "psutil>=7.2.2",
     "pyyaml>=6.0.4",
