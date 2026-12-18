@@ -2,6 +2,46 @@
 
 <!-- version list -->
 
+## v2.30.0-beta.1 (2026-12-18)
+
+### Bug Fixes
+
+- Update fastmcp>=4.2.8, codeql v4.39.6, and remove exclude-newer override
+  ([#1480](https://github.com/n24q02m/mnemo/pull/1480),
+  [`eb697c7`](https://github.com/n24q02m/mnemo/commit/eb697c7563ce79c7dd65594ed2384707305ddff7))
+
+- **deps**: Ignore legacy/ shim packages in renovate
+  ([#1472](https://github.com/n24q02m/mnemo/pull/1472),
+  [`47e22c3`](https://github.com/n24q02m/mnemo/commit/47e22c35730ad9ba0a4f62d54eaf97f11a2ff22c))
+
+- **deps**: Lock file maintenance ([#1479](https://github.com/n24q02m/mnemo/pull/1479),
+  [`542716b`](https://github.com/n24q02m/mnemo/commit/542716bc2cc0c9426f5a2a07da62caf65abc1d84))
+
+- **deps**: Lock file maintenance ([#1478](https://github.com/n24q02m/mnemo/pull/1478),
+  [`59efaf2`](https://github.com/n24q02m/mnemo/commit/59efaf251efce6abcc6563efe5da796b710870e2))
+
+- **deps**: Lock file maintenance ([#1474](https://github.com/n24q02m/mnemo/pull/1474),
+  [`85db1a7`](https://github.com/n24q02m/mnemo/commit/85db1a7258121565df362e1567fc1f8bd726e9e6))
+
+- **deps**: Lock file maintenance ([#1471](https://github.com/n24q02m/mnemo/pull/1471),
+  [`fe9f45f`](https://github.com/n24q02m/mnemo/commit/fe9f45f7b7f809aef62b45f1969fae1d779f35cf))
+
+- **deps**: Update fastretrieval to >=1.18.4,<2
+  ([#1473](https://github.com/n24q02m/mnemo/pull/1473),
+  [`bcea863`](https://github.com/n24q02m/mnemo/commit/bcea863050379f49330f5b6e65946be300b4a632))
+
+- **deps**: Update minor dependencies ([#1477](https://github.com/n24q02m/mnemo/pull/1477),
+  [`7c795b7`](https://github.com/n24q02m/mnemo/commit/7c795b72f7573fc99039eb4e243aa781e1c545ce))
+
+- **deps**: Update patch dependencies ([#1469](https://github.com/n24q02m/mnemo/pull/1469),
+  [`525959d`](https://github.com/n24q02m/mnemo/commit/525959d2f4c81175151f0abb12ad3d7393ffcf14))
+
+### Features
+
+- Sync coderabbit config ([#1475](https://github.com/n24q02m/mnemo/pull/1475),
+  [`bf11cb8`](https://github.com/n24q02m/mnemo/commit/bf11cb8bb2abfe385e35fca0209acd37348253e2))
+
+
 ## v2.29.0 (2026-12-13)
 
 
