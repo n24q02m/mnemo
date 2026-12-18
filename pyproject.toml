@@ -34,7 +34,7 @@ dependencies = [
     # SQLite vector search
     "sqlite-vec",
     # Cross-process lock around store setup (schema + Alembic migrations)
-    "filelock>=4.3.3,<5",
+    "filelock>=4.5.0,<5",
     # Local ONNX embedding (auto-fallback when no cloud API)
     "fastretrieval>=1.18.4,<2",
     # Shared stack core (de-host 2026-09): token auth 3-mode, per-task model cells,
@@ -51,7 +51,7 @@ dependencies = [
     # Phase 2: token counting for LLM compression pipeline
     "tiktoken>=0.14.0",
     # idna floor patches CVE-2026-45409 (reached transitively via httpx chains).
-    "idna>=3.21",
+    "idna>=3.22",
     # At-rest encryption: AES-256-GCM and the Argon2id KDF (added in 44.0).
     "cryptography>=51.0.1",
 ]
