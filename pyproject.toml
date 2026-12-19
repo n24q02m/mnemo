@@ -34,17 +34,17 @@ dependencies = [
     # SQLite vector search
     "sqlite-vec",
     # Cross-process lock around store setup (schema + Alembic migrations)
-    "filelock>=4.5.0,<5",
+    "filelock>=4.5.2,<5",
     # Local ONNX embedding (auto-fallback when no cloud API)
-    "fastretrieval>=1.18.4,<2",
+    "fastretrieval>=1.18.5,<2",
     # Shared stack core (de-host 2026-09): token auth 3-mode, per-task model cells,
     # provider key pools + account registry (0.5), limiter, lifecycle lock,
     # OpenAI-spec provider client. PyPI dist `n24q02m-hull` (import package
     # `hull_core`). Beta floor: 0.5.0b1 is the first release that ships
     # ``hull_core.credentials``. 0.13 adds the SHA-256 digest manifest that
     # guards the bundled skills directory (`skills/skills.digest.json`).
-    "n24q02m-hull>=0.15.2,<0.16",
-    "fastmcp[tasks]>=4.2.8,<5",
+    "n24q02m-hull>=0.15.3,<0.16",
+    "fastmcp[tasks]>=4.2.9,<5",
     # Pin Pygments to fix ReDoS (CVE in <2.20.0)
     "Pygments>=2.21.0",
     "alembic>=1.20.1",
