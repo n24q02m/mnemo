@@ -4,7 +4,7 @@ version = "2.30.0"
 description = "Open-source MCP Server for persistent AI memory"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-authors = [{ name = "n24q02m", email = "quangminh2422004@gmail.com" }]
+authors = [{ name = "n24q02m", email = "contact@n24q02m.com" }]
 keywords = ["mcp", "mcp-server", "model-context-protocol", "memory", "ai-memory", "sqlite", "embeddings", "claude", "cursor", "copilot", "antigravity", "codex", "opencode"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
