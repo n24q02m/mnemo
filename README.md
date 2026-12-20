@@ -58,6 +58,7 @@ mcp-name: io.github.n24q02m/mnemo
 - [Self-hosting (local HTTP instance)](#self-hosting-local-http-instance)
 - [Remote (HTTP mode)](#remote-http-mode)
 - [Trust Model](#trust-model)
+- [Sponsors & Commercial Support](#sponsors--commercial-support)
 - [License](#license)
 
 <a href="https://glama.ai/mcp/servers/n24q02m/mnemo">
@@ -530,6 +531,12 @@ mnemo is **TC-Local** (machine-bound): every storage artifact lives under
 | `no-auth` (default) | loopback only (non-loopback bind refused) | `~/.n24q02m/mnemo/memories.db` + `config.toml` | Only your OS user |
 | `token` | any | same, one shared `default` namespace | Anyone holding the shared token |
 | `multi` | any | per-namespace `~/.n24q02m/mnemo/subs/<ns>/memories.db` (via `users.toml`) | Each token holder sees only their own namespace |
+
+## Sponsors & Commercial Support
+
+This project is open source under the Apache-2.0 license and free to use. If it saves your team time, consider backing ongoing maintenance via [GitHub Sponsors](https://github.com/sponsors/n24q02m) ($5, $25, $100 monthly, or custom amount).
+
+Need custom MCP integration, self-hosted hardening, or scoped commercial support ($199 setup, $399 custom MCP sprint, $100/mo advisory)? See [Sponsors & Support](https://docs.n24q02m.com/support/) or email [contact@n24q02m.com](mailto:contact@n24q02m.com).
 
 ## License
 
