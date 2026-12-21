@@ -109,6 +109,7 @@ jobs:
         uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with:
           mode: firewall
+          shims: false
       - run: sfw uv sync --locked --group dev
       # The files apply.py copies in (scripts/repo-bootstrap/ with its vendored tomli,
       # scripts/main_integrity.py, scripts/merge_gate.py) are replaced on every apply
@@ -210,6 +211,7 @@ jobs:
         uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with:
           mode: firewall
+          shims: false
 
       - name: buf lint + breaking (proto, opt-in)
         run: |
