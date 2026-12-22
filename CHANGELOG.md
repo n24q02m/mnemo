@@ -2,6 +2,48 @@
 
 <!-- version list -->
 
+## v2.31.0-beta.1 (2026-12-22)
+
+### Bug Fixes
+
+- Disable SocketDev/action shims on v1.4.0 ([#1487](https://github.com/n24q02m/mnemo/pull/1487),
+  [`b3803a1`](https://github.com/n24q02m/mnemo/commit/b3803a19ea9445f44c3a86233a23a9dfbe3a7f35))
+
+- Replace personal email with public contact address
+  ([#1481](https://github.com/n24q02m/mnemo/pull/1481),
+  [`4ae02aa`](https://github.com/n24q02m/mnemo/commit/4ae02aae6104703be0ae783d5a8b15340843afca))
+
+- **deps**: Lock file maintenance ([#1490](https://github.com/n24q02m/mnemo/pull/1490),
+  [`fb053b5`](https://github.com/n24q02m/mnemo/commit/fb053b5b29451809fa39510ed0c82e994691b130))
+
+- **deps**: Lock file maintenance ([#1484](https://github.com/n24q02m/mnemo/pull/1484),
+  [`afcea97`](https://github.com/n24q02m/mnemo/commit/afcea975d5edf9c535ca808a3936c7b984b6a1ba))
+
+- **deps**: Update filelock to >=4.6.0,<5 ([#1489](https://github.com/n24q02m/mnemo/pull/1489),
+  [`e8c7065`](https://github.com/n24q02m/mnemo/commit/e8c70656abe38cd8eeeead54d96ffef3067a9327))
+
+- **deps**: Update github/codeql-action action to v4.39.7
+  ([#1488](https://github.com/n24q02m/mnemo/pull/1488),
+  [`ceb3369`](https://github.com/n24q02m/mnemo/commit/ceb3369835ea63b264a8cc82e0040cebc2889a37))
+
+- **deps**: Update patch dependencies ([#1482](https://github.com/n24q02m/mnemo/pull/1482),
+  [`ce31790`](https://github.com/n24q02m/mnemo/commit/ce31790efd8462b61dd7ead68209247d5514fb34))
+
+- **deps**: Update pytest-xdist to >=3.9.0 ([#1483](https://github.com/n24q02m/mnemo/pull/1483),
+  [`0363559`](https://github.com/n24q02m/mnemo/commit/0363559c27267909b756d03679f2f5fb068efdd7))
+
+### Chores
+
+- Remove redundant repo FUNDING.yml in favor of org default
+  ([#1486](https://github.com/n24q02m/mnemo/pull/1486),
+  [`b8f2f08`](https://github.com/n24q02m/mnemo/commit/b8f2f08af2faa4f300a01ce1945e72599a6b5eec))
+
+### Features
+
+- Add sponsors section and funding config ([#1485](https://github.com/n24q02m/mnemo/pull/1485),
+  [`f055295`](https://github.com/n24q02m/mnemo/commit/f055295dd6697daf6af374fa0039437f26923820))
+
+
 ## v2.30.0 (2026-12-18)
 
 
