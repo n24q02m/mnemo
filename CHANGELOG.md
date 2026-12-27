@@ -2,6 +2,41 @@
 
 <!-- version list -->
 
+## v2.31.1-beta.1 (2026-12-27)
+
+### Bug Fixes
+
+- **deps**: Lock file maintenance ([#1499](https://github.com/n24q02m/mnemo/pull/1499),
+  [`fde8cb8`](https://github.com/n24q02m/mnemo/commit/fde8cb8aec497250aa1e91a58cb73a51da752c88))
+
+- **deps**: Lock file maintenance ([#1496](https://github.com/n24q02m/mnemo/pull/1496),
+  [`ddd7fd7`](https://github.com/n24q02m/mnemo/commit/ddd7fd7adaf0e5d2df4a407e49ef69c61d590bb6))
+
+- **deps**: Lock file maintenance ([#1495](https://github.com/n24q02m/mnemo/pull/1495),
+  [`7297747`](https://github.com/n24q02m/mnemo/commit/7297747e7112dbd1c7417a0acf9735cc3ff8ca70))
+
+- **deps**: Lock file maintenance ([#1493](https://github.com/n24q02m/mnemo/pull/1493),
+  [`f97d9b2`](https://github.com/n24q02m/mnemo/commit/f97d9b25ebdfd7d06af3e2a1b7f4a494c68b72f2))
+
+- **deps**: Update fastretrieval to >=1.19.0,<2
+  ([#1494](https://github.com/n24q02m/mnemo/pull/1494),
+  [`3a31dfc`](https://github.com/n24q02m/mnemo/commit/3a31dfca8733bfe07ed7492326883ac80437bf6b))
+
+- **deps**: Update minor dependencies ([#1492](https://github.com/n24q02m/mnemo/pull/1492),
+  [`5f4c654`](https://github.com/n24q02m/mnemo/commit/5f4c654ebd300af60d37069b7dc1b57912540649))
+
+- **deps**: Update patch dependencies ([#1491](https://github.com/n24q02m/mnemo/pull/1491),
+  [`2e27f42`](https://github.com/n24q02m/mnemo/commit/2e27f42a2ea357e93fff42d7c34340308ebcbc41))
+
+- **deps**: Update python:3.13-slim-bookworm Docker digest to e7eb637
+  ([#1497](https://github.com/n24q02m/mnemo/pull/1497),
+  [`25b2092`](https://github.com/n24q02m/mnemo/commit/25b2092924dd65c5c1fb6e3f4a4c043021e8977b))
+
+- **deps**: Update step-security/harden-runner action to v2.24.1
+  ([#1498](https://github.com/n24q02m/mnemo/pull/1498),
+  [`0d0e115`](https://github.com/n24q02m/mnemo/commit/0d0e1154f0f2737912833eb387158c456de5223d))
+
+
 ## v2.31.0 (2026-12-22)
 
 
