@@ -1188,7 +1188,7 @@ wheels = [
 
 [[package]]
 name = "n24q02m-hull"
-version = "0.16.0"
+version = "0.17.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -1200,9 +1200,9 @@ dependencies = [
     { name = "starlette" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/78/da/3b1868b9bea853ebbb0527d12aafb169ab54d3151053024fc193be7895cd/n24q02m_hull-0.16.0.tar.gz", hash = "sha256:06da4fd92e461dfa66cff60d7295ed701958b3aac455b2c75b2209a5b8de2c2e", size = 1095343, upload-time = "2026-12-22T07:47:44.848Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/13/d0/ba20eb8ad96886ca17f7b2d5ce47adee733c012fe6f269121fdb86fb8b2f/n24q02m_hull-0.17.2.tar.gz", hash = "sha256:07a083288b9b71b09614ea766ee79852a93336e19e23158fcc59c9a4c34f5463", size = 1131297, upload-time = "2026-12-29T11:18:29.828Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3c/49/bfc330b5b1bf81215da037170cc1aa5a448230bb905360f1310d23e7ed04/n24q02m_hull-0.16.0-py3-none-any.whl", hash = "sha256:9ba6b908383790128a3520861b8ce3eb937e796d0c3329ab67217ffdf9f051fc", size = 256427, upload-time = "2026-12-22T07:47:43.333Z" },
+    { url = "https://files.pythonhosted.org/packages/04/b6/723bc4f31cf0ac60a0c99a6691dea9387dbc3dcf2758e9c0999396723875/n24q02m_hull-0.17.2-py3-none-any.whl", hash = "sha256:5fb0f16ea160ceb41a8f2a3a981e24a03c0b08ea180aaf77aa09acb6bfe538d0", size = 272084, upload-time = "2026-12-29T11:18:28.128Z" },
 ]
 
 [[package]]
@@ -1254,7 +1254,7 @@ requires-dist = [
     { name = "idna", specifier = ">=3.22" },
     { name = "loguru" },
     { name = "mcp", extras = ["cli"], specifier = ">=2.4.1,<3" },
-    { name = "n24q02m-hull", specifier = ">=0.16.0,<0.17" },
+    { name = "n24q02m-hull", specifier = ">=0.17.2,<0.18" },
     { name = "pydantic" },
     { name = "pydantic-settings", specifier = ">=2.14.2,<2.15" },
     { name = "pygments", specifier = ">=2.21.1" },
